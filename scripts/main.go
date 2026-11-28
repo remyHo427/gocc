@@ -34,6 +34,7 @@ func test(args []string) {
 		os.Exit(1)
 	}
 
+	execute_command("go", "generate", "./...")
 	execute_command("go", "fmt", srcdir+"/...")
 	execute_command("go", "vet", srcdir+"/...")
 	execute_command("go", "test", srcdir+"/...")
@@ -46,7 +47,9 @@ func build(args []string) {
 		os.Exit(1)
 	}
 
-	execute_command("go", "generate", "./...")
+	// we generate, vet, test source code all in test(), and assume that
+	// the makefile will always invoke test() before build(),
+	// so in build() we only build the binary
 	execute_command("go", "build", "-o", BIN_PATH+"/"+app_name, srcdir)
 }
 

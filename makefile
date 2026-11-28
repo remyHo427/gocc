@@ -1,17 +1,21 @@
-MYCC_SRCPATH=./cmd/cc
+GO=go
 BIN_PATH=./bin
-TEST_DIR=./tests
+TEST_PATH=./tests
+SCRIPT=./scripts/main.go
 
 .DEFAULT_GOAL=make
-.PHONY: test
-
-make:
-	@go run ./scripts/main.go build mycc
+.PHONY: test, compile_test
 
 test:
-	@go test ./cmd/... | grep -E "^[^?]"
+	@$(GO) run $(SCRIPT) test mycc | grep -E "^[^?]"
+
+make: test
+	@$(GO) run $(SCRIPT) build mycc
+
+$(BIN_PATH)/mycc: test
+	@$(GO) run $(SCRIPT) build mycc
 
 compile_test: $(BIN_PATH)/mycc
-	@(cp $(BIN_PATH)/mycc $(TEST_DIR))
-	@(cd $(TEST_DIR) && ./test_all.sh)
+	@(cp $(BIN_PATH)/mycc $(TEST_PATH))
+	@(cd $(TEST_PATH) && ./test_all.sh)
 
