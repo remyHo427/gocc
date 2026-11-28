@@ -12,7 +12,7 @@ test:
 make: test
 	@$(GO) run $(SCRIPT) build mycc
 
-$(BIN_PATH)/mycc: test
+$(BIN_PATH)/mycc:
 	@$(GO) run $(SCRIPT) build mycc
 
 compile_test: $(BIN_PATH)/mycc
