@@ -10,9 +10,9 @@ import (
 
 	"cc260717/cmd/cc/backends/amd64"
 	"cc260717/cmd/cc/backends/amd64/cg"
-	"cc260717/cmd/cc/cfront/check"
 	"cc260717/cmd/cc/cfront/lex"
 	"cc260717/cmd/cc/cfront/parse"
+	"cc260717/cmd/cc/cfront/semantics"
 	"cc260717/cmd/cc/ir/tacky"
 	"cc260717/cmd/cc/util"
 )
@@ -166,7 +166,7 @@ func compile(filename string, src string) string {
 		return ""
 	}
 
-	c := check.New()
+	c := semantics.New()
 	ast = c.Check(ast)
 
 	t := tacky.New()

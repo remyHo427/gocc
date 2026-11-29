@@ -1,10 +1,9 @@
-package check
+package semantics
 
 import (
-	"fmt"
-
 	"cc260717/cmd/cc/cfront/ast"
 	"cc260717/cmd/cc/util"
+	"fmt"
 )
 
 type Store map[string]Symbol
@@ -13,23 +12,21 @@ type Symbol struct {
 	fromCurrentBlock bool
 }
 type Checker struct {
-	make_temporary func(string) string
+	count int
 }
 
 func New() Checker {
-	return Checker{
-		make_temporary: namer(),
-	}
+	return Checker{}
 }
 
 func (c *Checker) Check(tree ast.Program) ast.Program {
-	store := map[string]Symbol{}
+	s := map[string]Symbol{}
 
 	return ast.Program{
 		FuncDef: ast.FunctionDefinition{
 			Name: tree.FuncDef.Name,
 			Block: ast.Block{
-				BlockItems: c.resolve_blocks(tree.FuncDef.Block.BlockItems, store),
+				BlockItems: c.resolve_blocks(tree.FuncDef.Block.BlockItems, s),
 			},
 		},
 	}
@@ -68,7 +65,7 @@ func (c *Checker) resolve_decl(decl ast.Decl, s Store) ast.Decl {
 	case *ast.Declaration:
 		return c.resolve_declaration(*t, s)
 	default:
-		util.Exit_with_printf("unknown decl %v (%T)\n", t, t)
+		util.Exit_with_printf("unknown decl %v (%T)", t, t)
 		return nil
 	}
 }
@@ -111,7 +108,7 @@ func (c *Checker) resolve_stmt(stmt ast.Stmt, s Store) ast.Stmt {
 	case *ast.CompoundStmt:
 		return &ast.CompoundStmt{
 			Block: ast.Block{
-				BlockItems: c.resolve_blocks(t.Block.BlockItems, copy_store(s)),
+				BlockItems: c.resolve_blocks(t.Block.BlockItems, s.copy()),
 			},
 		}
 	case *ast.NullStmt:
@@ -128,7 +125,7 @@ func (c *Checker) resolve_stmt(stmt ast.Stmt, s Store) ast.Stmt {
 func (c *Checker) resolve_expr(expr ast.Expr, s Store) ast.Expr {
 	switch t := expr.(type) {
 	case *ast.ConstantExpr:
-		return t
+		return &ast.ConstantExpr{Value: t.Value}
 	case *ast.AssignmentExpr:
 		if _, ok := t.Left.(*ast.VarExpr); !ok {
 			util.Exit_with_printf("Invalid lvalue!, got %v (%T)\n", t, t)
@@ -174,23 +171,20 @@ func (c *Checker) resolve_expr(expr ast.Expr, s Store) ast.Expr {
 	}
 }
 
-func namer() func(string) string {
-	counter := 0
-	return func(var_name string) string {
-		name := fmt.Sprintf("%s.%d", var_name, counter)
-		counter++
-		return name
-	}
+func (c *Checker) make_temporary(s string) string {
+	ns := fmt.Sprintf("%s.%d", s, c.count)
+	c.count++
+	return ns
 }
-func copy_store(s Store) Store {
-	result := Store{}
+func (s Store) copy() Store {
+	ns := Store{}
 
 	for k, v := range s {
-		result[k] = Symbol{
+		ns[k] = Symbol{
 			fromCurrentBlock: false,
 			name:             v.name,
 		}
 	}
 
-	return result
+	return ns
 }

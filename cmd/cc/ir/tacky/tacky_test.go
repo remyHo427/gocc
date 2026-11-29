@@ -4,9 +4,9 @@ import (
 	"testing"
 
 	"cc260717/cmd/cc/cfront/ast"
-	"cc260717/cmd/cc/cfront/check"
 	"cc260717/cmd/cc/cfront/lex"
 	"cc260717/cmd/cc/cfront/parse"
+	"cc260717/cmd/cc/cfront/semantics"
 	"cc260717/internal/unittest"
 )
 
@@ -207,7 +207,7 @@ func make_tacky(src string) []string {
 	toks, _ := l.LexAll()
 
 	p := parse.New(toks)
-	checker := check.New()
+	checker := semantics.New()
 
 	program := ast.Program{
 		FuncDef: ast.FunctionDefinition{
