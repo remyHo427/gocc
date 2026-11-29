@@ -64,7 +64,7 @@ func TestCompoundStmt(t *testing.T) {
 		{
 			Name:   "compound stmt",
 			Src:    "{ int a; 1; }",
-			Expect: "(compound (block (declaration a ) 1))",
+			Expect: "((declaration a ) 1)",
 		},
 	}
 	check_stmt(t, tt)
@@ -90,7 +90,7 @@ func TestWhileStmt(t *testing.T) {
 		{
 			Name:   "with block body",
 			Src:    "while (1) { return 1; }",
-			Expect: "(while 1 (compound (block (return 1))))",
+			Expect: "(while 1 ((return 1)))",
 		},
 	}
 	check_stmt(t, tt)
@@ -115,7 +115,7 @@ func TestDoWhileStmt(t *testing.T) {
 		{
 			Name:   "with block body",
 			Src:    "do { return 2; } while (1);",
-			Expect: "(do-while (compound (block (return 2))) 1)",
+			Expect: "(do-while ((return 2)) 1)",
 		},
 	}
 	check_stmt(t, tt)

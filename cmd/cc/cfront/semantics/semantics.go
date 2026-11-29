@@ -113,12 +113,62 @@ func (c *Checker) resolve_stmt(stmt ast.Stmt, s Store) ast.Stmt {
 		}
 	case *ast.NullStmt:
 		return &ast.NullStmt{}
+	case *ast.WhileStmt:
+		return &ast.WhileStmt{
+			Condition: c.resolve_expr(t.Condition, s),
+			Body:      c.resolve_stmt(t.Body, s),
+		}
+	case *ast.DoWhileStmt:
+		return &ast.DoWhileStmt{
+			Body:      c.resolve_stmt(t.Body, s),
+			Condition: c.resolve_expr(t.Condition, s),
+		}
+	case *ast.ForStmt:
+		ns := s.copy()
+		init := c.resolve_for_init(t.Init, ns)
+		cond := c.resolve_optional_expr(t.Condition, ns)
+		post := c.resolve_optional_expr(t.Post, ns)
+		body := c.resolve_stmt(t.Body, ns)
+		return &ast.ForStmt{
+			Init:      *init,
+			Condition: &cond,
+			Post:      &post,
+			Body:      body,
+		}
 	case nil:
 		// do nothing
 		return nil
 	default:
 		util.Exit_with_printf("unknown stmt %v (%T)\n", t, t)
 		return nil
+	}
+}
+
+func (c *Checker) resolve_for_init(init ast.ForInit, s Store) *ast.ForInit {
+	switch init.Type {
+	case ast.FOR_INIT_DECL:
+		return &ast.ForInit{
+			Type:     ast.FOR_INIT_DECL,
+			InitDecl: c.resolve_decl(init.InitDecl, s),
+		}
+	case ast.FOR_INIT_EXPR:
+		return &ast.ForInit{
+			Type:     ast.FOR_INIT_EXPR,
+			InitExpr: c.resolve_expr(init.InitExpr, s),
+		}
+	case ast.FOR_INIT_NULL:
+		return &ast.ForInit{}
+	default:
+		util.Exit_with_printf("unknown for init, %v (%T)\n", init, init)
+		return nil
+	}
+}
+
+func (c *Checker) resolve_optional_expr(expr *ast.Expr, s Store) ast.Expr {
+	if expr == nil {
+		return nil
+	} else {
+		return c.resolve_expr(*expr, s)
 	}
 }
 

@@ -49,7 +49,7 @@ type CompoundStmt struct {
 
 func (s *CompoundStmt) StmtNode() {}
 func (s *CompoundStmt) String() string {
-	return join("compound", s.Block.String())
+	return join(s.Block.String())
 }
 
 type BreakStmt struct {
@@ -126,9 +126,9 @@ func (s *ForStmt) String() string {
 type ForInitType int
 
 const (
-	FOR_INIT_DECL ForInitType = iota
+	FOR_INIT_NULL ForInitType = iota
+	FOR_INIT_DECL
 	FOR_INIT_EXPR
-	FOR_INIT_NULL
 )
 
 type ForInit struct {

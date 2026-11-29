@@ -58,5 +58,5 @@ func (b *Block) String() string {
 		items_strs = append(items_strs, item.String())
 	}
 
-	return join("block", strings.Join(items_strs, " "))
+	return strings.Join(items_strs, " ")
 }
