@@ -1,0 +1,87 @@
+package semantics
+
+import (
+	"testing"
+
+	"cc260717/internal/unittest"
+)
+
+func TestDeclaration(t *testing.T) {
+	tt := []unittest.NamedTestPair{
+		{
+			Name:   "declaration with no init",
+			Src:    "int a;",
+			Expect: "(declaration a.0 )",
+		},
+		{
+			Name:   "declaration with integer init",
+			Src:    "int a = 0;",
+			Expect: "(declaration a.0 0)",
+		},
+		{
+			Name:   "declaration with expr init",
+			Src:    "int a = 1 + 2;",
+			Expect: "(declaration a.0 (binary ADD 1 2))",
+		},
+	}
+
+	check_decl(t, tt)
+}
+func TestStmt(t *testing.T) {
+	tt := []unittest.NamedTestPair{
+		// there is a fake variable a already declared
+		// to save some repetition here
+		{
+			Name:   "expr",
+			Src:    "a;",
+			Expect: "a.0",
+		},
+		{
+			Name:   "return",
+			Src:    "return a;",
+			Expect: "(return a.0)",
+		},
+		{
+			Name:   "if",
+			Src:    "if (a) a;",
+			Expect: "(if a.0 a.0 )",
+		},
+		{
+			Name:   "if else",
+			Src:    "if (a) a; else a;",
+			Expect: "(if a.0 a.0 a.0)",
+		},
+		{
+			Name:   "if else if else",
+			Src:    "if (a) a; else if (a) a; else a;",
+			Expect: "(if a.0 a.0 (if a.0 a.0 a.0))",
+		},
+		{
+			Name:   "compound",
+			Src:    "{ a; }",
+			Expect: "(a.0)",
+		},
+		{
+			Name:   "compound nested",
+			Src:    "{ a; int b; { a; b; } }",
+			Expect: "(a.0 (declaration b.1 ) (a.0 b.1))",
+		},
+		{
+			Name:   "while",
+			Src:    "while (a) a;",
+			Expect: "(while a.0 a.0)",
+		},
+		{
+			Name:   "do while",
+			Src:    "do a; while (a);",
+			Expect: "(do-while a.0 a.0)",
+		},
+		{
+			Name:   "for",
+			Src:    "for (a;a;a) a;",
+			Expect: "(for a.0 a.0 a.0 a.0)",
+		},
+	}
+
+	check_stmt(t, tt)
+}
