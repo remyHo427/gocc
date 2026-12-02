@@ -1,33 +1,40 @@
-package ast
+package node
 
 import (
 	"bytes"
-
 	"cc260717/cmd/cc/util"
+	"fmt"
 )
 
-func join(args ...any) string {
+type Node interface {
+	String() string
+}
+
+func ToSExpression(args ...any) string {
 	var out bytes.Buffer
 
-	out.WriteString("(")
+	out.WriteRune('(')
 	for i, a := range args {
 		switch t := a.(type) {
 		case Node:
 			out.WriteString(t.String())
 		case string:
 			out.WriteString(t)
+		case int:
+			fmt.Fprintf(&out, "%d", t)
 		case nil:
 			// do nothing
 		default:
-			util.Exit_with_printf("cannot stringify unknown value %v (%T)\n",
+			util.Exit_with_printf("cannot stringify unknown value %v (%T)",
 				t, t)
+			return ""
 		}
 
 		if i < len(args)-1 {
-			out.WriteString(" ")
+			out.WriteRune(' ')
 		}
 	}
-	out.WriteString(")")
+	out.WriteRune(')')
 
 	return out.String()
 }

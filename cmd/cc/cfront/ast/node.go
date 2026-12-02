@@ -1,10 +1,9 @@
 package ast
 
-import "strings"
-
-type Node interface {
-	String() string
-}
+import (
+	"cc260717/internal/node"
+	"strings"
+)
 
 type Program struct {
 	FuncDef FunctionDefinition
@@ -20,7 +19,7 @@ type FunctionDefinition struct {
 }
 
 func (n *FunctionDefinition) String() string {
-	return join(n.Name, n.Block)
+	return node.ToSExpression(n.Name, n.Block)
 }
 
 type BlockItemType int

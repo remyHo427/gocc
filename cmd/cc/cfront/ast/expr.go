@@ -4,18 +4,17 @@ import (
 	"fmt"
 
 	"cc260717/cmd/cc/cfront/lex"
+	"cc260717/internal/node"
 )
 
 type Expr interface {
-	Node
-	ExprNode()
+	node.Node
 }
 
 type ConstantExpr struct {
 	Value int64
 }
 
-func (e *ConstantExpr) ExprNode() {}
 func (e *ConstantExpr) String() string {
 	return fmt.Sprintf("%d", e.Value)
 }
@@ -25,9 +24,8 @@ type UnaryExpr struct {
 	Expr     Expr
 }
 
-func (e *UnaryExpr) ExprNode() {}
 func (e *UnaryExpr) String() string {
-	return join("unary", e.Operator, e.Expr)
+	return node.ToSExpression("unary", e.Operator, e.Expr)
 }
 
 type BinaryExpr struct {
@@ -36,16 +34,14 @@ type BinaryExpr struct {
 	Right    Expr
 }
 
-func (e *BinaryExpr) ExprNode() {}
 func (e *BinaryExpr) String() string {
-	return join("binary", e.Operator, e.Left, e.Right)
+	return node.ToSExpression("binary", e.Operator, e.Left, e.Right)
 }
 
 type VarExpr struct {
 	Name string
 }
 
-func (e *VarExpr) ExprNode() {}
 func (e *VarExpr) String() string {
 	return e.Name
 }
@@ -55,9 +51,8 @@ type AssignmentExpr struct {
 	Right Expr
 }
 
-func (e *AssignmentExpr) ExprNode() {}
 func (e *AssignmentExpr) String() string {
-	return join("assign", e.Left, e.Right)
+	return node.ToSExpression("assign", e.Left, e.Right)
 }
 
 type TernaryExpr struct {
@@ -66,7 +61,6 @@ type TernaryExpr struct {
 	Else      Expr
 }
 
-func (e *TernaryExpr) ExprNode() {}
 func (e *TernaryExpr) String() string {
-	return join("ternary", e.Condition, e.Then, e.Else)
+	return node.ToSExpression("ternary", e.Condition, e.Then, e.Else)
 }

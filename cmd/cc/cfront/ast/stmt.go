@@ -1,35 +1,34 @@
 package ast
 
-import "cc260717/cmd/cc/util"
+import (
+	"cc260717/cmd/cc/util"
+	"cc260717/internal/node"
+)
 
 type Stmt interface {
-	Node
-	StmtNode()
+	node.Node
 }
 
 type ReturnStmt struct {
 	Expr Expr
 }
 
-func (s *ReturnStmt) StmtNode() {}
 func (s *ReturnStmt) String() string {
-	return join("return", s.Expr)
+	return node.ToSExpression("return", s.Expr)
 }
 
 type ExprStmt struct {
 	Expr Expr
 }
 
-func (s *ExprStmt) StmtNode() {}
 func (s *ExprStmt) String() string {
 	return s.Expr.String()
 }
 
 type NullStmt struct{}
 
-func (s *NullStmt) StmtNode() {}
 func (s *NullStmt) String() string {
-	return join("null")
+	return node.ToSExpression("null")
 }
 
 type IfStmt struct {
@@ -38,30 +37,27 @@ type IfStmt struct {
 	Else      Stmt
 }
 
-func (s *IfStmt) StmtNode() {}
 func (s *IfStmt) String() string {
-	return join("if", s.Condition, s.Then, s.Else)
+	return node.ToSExpression("if", s.Condition, s.Then, s.Else)
 }
 
 type CompoundStmt struct {
 	Block Block
 }
 
-func (s *CompoundStmt) StmtNode() {}
 func (s *CompoundStmt) String() string {
-	return join(s.Block.String())
+	return node.ToSExpression(s.Block.String())
 }
 
 type BreakStmt struct {
 	Label string
 }
 
-func (s *BreakStmt) StmtNode() {}
 func (s *BreakStmt) String() string {
 	if s.Label != "" {
-		return join("break", s.Label)
+		return node.ToSExpression("break", s.Label)
 	} else {
-		return join("break")
+		return node.ToSExpression("break")
 	}
 }
 
@@ -69,12 +65,11 @@ type ContinueStmt struct {
 	Label string
 }
 
-func (s *ContinueStmt) StmtNode() {}
 func (s *ContinueStmt) String() string {
 	if s.Label != "" {
-		return join("continue", s.Label)
+		return node.ToSExpression("continue", s.Label)
 	} else {
-		return join("continue")
+		return node.ToSExpression("continue")
 	}
 }
 
@@ -83,9 +78,8 @@ type WhileStmt struct {
 	Body      Stmt
 }
 
-func (s *WhileStmt) StmtNode() {}
 func (s *WhileStmt) String() string {
-	return join("while", s.Condition, s.Body)
+	return node.ToSExpression("while", s.Condition, s.Body)
 }
 
 type DoWhileStmt struct {
@@ -93,9 +87,8 @@ type DoWhileStmt struct {
 	Condition Expr
 }
 
-func (s *DoWhileStmt) StmtNode() {}
 func (s *DoWhileStmt) String() string {
-	return join("do-while", s.Body, s.Condition)
+	return node.ToSExpression("do-while", s.Body, s.Condition)
 }
 
 type ForStmt struct {
@@ -105,7 +98,6 @@ type ForStmt struct {
 	Body      Stmt
 }
 
-func (s *ForStmt) StmtNode() {}
 func (s *ForStmt) String() string {
 	var cond, post string
 
@@ -120,7 +112,7 @@ func (s *ForStmt) String() string {
 		post = (*s.Post).String()
 	}
 
-	return join("for", s.Init.String(), cond, post, s.Body)
+	return node.ToSExpression("for", s.Init.String(), cond, post, s.Body)
 }
 
 type ForInitType int

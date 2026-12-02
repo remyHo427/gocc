@@ -1,8 +1,9 @@
 package ast
 
+import "cc260717/internal/node"
+
 type Decl interface {
-	Node
-	DeclNode()
+	node.Node
 }
 
 type Declaration struct {
@@ -10,7 +11,6 @@ type Declaration struct {
 	Init Expr
 }
 
-func (d *Declaration) DeclNode() {}
 func (d *Declaration) String() string {
-	return join("declaration", d.Name, d.Init)
+	return node.ToSExpression("declaration", d.Name, d.Init)
 }
