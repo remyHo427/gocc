@@ -10,10 +10,12 @@ type Node interface {
 	String() string
 }
 
-func ToSExpression(args ...any) string {
+func Join(recursive bool, args ...any) string {
 	var out bytes.Buffer
 
-	out.WriteRune('(')
+	if recursive {
+		out.WriteRune('(')
+	}
 	for i, a := range args {
 		switch t := a.(type) {
 		case Node:
@@ -22,6 +24,8 @@ func ToSExpression(args ...any) string {
 			out.WriteString(t)
 		case int:
 			fmt.Fprintf(&out, "%d", t)
+		case rune:
+			out.WriteRune(t)
 		case nil:
 			// do nothing
 		default:
@@ -34,7 +38,9 @@ func ToSExpression(args ...any) string {
 			out.WriteRune(' ')
 		}
 	}
-	out.WriteRune(')')
+	if recursive {
+		out.WriteRune(')')
+	}
 
 	return out.String()
 }

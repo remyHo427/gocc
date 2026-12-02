@@ -25,7 +25,7 @@ type UnaryExpr struct {
 }
 
 func (e *UnaryExpr) String() string {
-	return node.ToSExpression("unary", e.Operator, e.Expr)
+	return node.Join(true, "unary", e.Operator, e.Expr)
 }
 
 type BinaryExpr struct {
@@ -35,7 +35,7 @@ type BinaryExpr struct {
 }
 
 func (e *BinaryExpr) String() string {
-	return node.ToSExpression("binary", e.Operator, e.Left, e.Right)
+	return node.Join(true, "binary", e.Operator, e.Left, e.Right)
 }
 
 type VarExpr struct {
@@ -52,7 +52,7 @@ type AssignmentExpr struct {
 }
 
 func (e *AssignmentExpr) String() string {
-	return node.ToSExpression("assign", e.Left, e.Right)
+	return node.Join(true, "assign", e.Left, e.Right)
 }
 
 type TernaryExpr struct {
@@ -62,5 +62,5 @@ type TernaryExpr struct {
 }
 
 func (e *TernaryExpr) String() string {
-	return node.ToSExpression("ternary", e.Condition, e.Then, e.Else)
+	return node.Join(true, "ternary", e.Condition, e.Then, e.Else)
 }

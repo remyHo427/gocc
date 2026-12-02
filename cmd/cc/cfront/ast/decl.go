@@ -12,5 +12,5 @@ type Declaration struct {
 }
 
 func (d *Declaration) String() string {
-	return node.ToSExpression("declaration", d.Name, d.Init)
+	return node.Join(true, "declaration", d.Name, d.Init)
 }

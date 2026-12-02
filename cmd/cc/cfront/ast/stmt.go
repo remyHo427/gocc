@@ -14,7 +14,7 @@ type ReturnStmt struct {
 }
 
 func (s *ReturnStmt) String() string {
-	return node.ToSExpression("return", s.Expr)
+	return node.Join(true, "return", s.Expr)
 }
 
 type ExprStmt struct {
@@ -28,7 +28,7 @@ func (s *ExprStmt) String() string {
 type NullStmt struct{}
 
 func (s *NullStmt) String() string {
-	return node.ToSExpression("null")
+	return node.Join(true, "null")
 }
 
 type IfStmt struct {
@@ -38,7 +38,7 @@ type IfStmt struct {
 }
 
 func (s *IfStmt) String() string {
-	return node.ToSExpression("if", s.Condition, s.Then, s.Else)
+	return node.Join(true, "if", s.Condition, s.Then, s.Else)
 }
 
 type CompoundStmt struct {
@@ -46,7 +46,7 @@ type CompoundStmt struct {
 }
 
 func (s *CompoundStmt) String() string {
-	return node.ToSExpression(s.Block.String())
+	return node.Join(true, s.Block.String())
 }
 
 type BreakStmt struct {
@@ -55,9 +55,9 @@ type BreakStmt struct {
 
 func (s *BreakStmt) String() string {
 	if s.Label != "" {
-		return node.ToSExpression("break", s.Label)
+		return node.Join(true, "break", s.Label)
 	} else {
-		return node.ToSExpression("break")
+		return node.Join(true, "break")
 	}
 }
 
@@ -67,9 +67,9 @@ type ContinueStmt struct {
 
 func (s *ContinueStmt) String() string {
 	if s.Label != "" {
-		return node.ToSExpression("continue", s.Label)
+		return node.Join(true, "continue", s.Label)
 	} else {
-		return node.ToSExpression("continue")
+		return node.Join(true, "continue")
 	}
 }
 
@@ -79,7 +79,7 @@ type WhileStmt struct {
 }
 
 func (s *WhileStmt) String() string {
-	return node.ToSExpression("while", s.Condition, s.Body)
+	return node.Join(true, "while", s.Condition, s.Body)
 }
 
 type DoWhileStmt struct {
@@ -88,7 +88,7 @@ type DoWhileStmt struct {
 }
 
 func (s *DoWhileStmt) String() string {
-	return node.ToSExpression("do-while", s.Body, s.Condition)
+	return node.Join(true, "do-while", s.Body, s.Condition)
 }
 
 type ForStmt struct {
@@ -112,7 +112,7 @@ func (s *ForStmt) String() string {
 		post = (*s.Post).String()
 	}
 
-	return node.ToSExpression("for", s.Init.String(), cond, post, s.Body)
+	return node.Join(true, "for", s.Init.String(), cond, post, s.Body)
 }
 
 type ForInitType int

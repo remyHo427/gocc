@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"cc260717/cmd/cc/util"
+	"cc260717/internal/node"
 )
 
 type OperandType int
@@ -17,7 +18,7 @@ const (
 
 type Operand interface {
 	Type() OperandType
-	Node
+	node.Node
 }
 
 type Immediate struct {

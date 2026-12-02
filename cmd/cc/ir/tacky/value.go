@@ -1,6 +1,9 @@
 package tacky
 
-import "fmt"
+import (
+	"cc260717/internal/node"
+	"fmt"
+)
 
 type ValType int
 
@@ -11,7 +14,7 @@ const (
 
 type Value interface {
 	Type() ValType
-	Node
+	node.Node
 }
 
 type Constant struct {

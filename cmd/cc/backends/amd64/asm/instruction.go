@@ -1,6 +1,7 @@
 package asm
 
 import (
+	"cc260717/internal/node"
 	"fmt"
 )
 
@@ -21,13 +22,9 @@ const (
 	RET
 )
 
-type Node interface {
-	String() string
-}
-
 type Instruction interface {
 	Type() InsType
-	Node
+	node.Node
 }
 
 type Move struct {
@@ -39,7 +36,7 @@ func (i *Move) Type() InsType {
 	return MOV
 }
 func (i *Move) String() string {
-	return join("move", i.Src, i.Dst)
+	return node.Join(false, "move", i.Src, i.Dst)
 }
 
 type Unary struct {
@@ -51,7 +48,7 @@ func (i *Unary) Type() InsType {
 	return UNARY
 }
 func (i *Unary) String() string {
-	return join("unary", i.Operator, i.Value)
+	return node.Join(false, "unary", i.Operator, i.Value)
 }
 
 type Binary struct {
@@ -64,7 +61,7 @@ func (i *Binary) Type() InsType {
 	return BINARY
 }
 func (i *Binary) String() string {
-	return join("binary", i.Operator, i.Src, i.Dst)
+	return node.Join(false, "binary", i.Operator, i.Src, i.Dst)
 }
 
 type Comparison struct {
@@ -76,7 +73,7 @@ func (i *Comparison) Type() InsType {
 	return BINARY
 }
 func (i *Comparison) String() string {
-	return join("comparison", i.Value1, i.Value2)
+	return node.Join(false, "comparison", i.Value1, i.Value2)
 }
 
 type IntDiv struct {
@@ -87,7 +84,7 @@ func (i *IntDiv) Type() InsType {
 	return IDIV
 }
 func (i *IntDiv) String() string {
-	return join("intdiv", i.Src)
+	return node.Join(false, "intdiv", i.Src)
 }
 
 type Cdq struct{}
@@ -107,7 +104,7 @@ func (i *Jump) Type() InsType {
 	return JMP
 }
 func (i *Jump) String() string {
-	return join("jump", i.Name)
+	return node.Join(false, "jump", i.Name)
 }
 
 type JumpCC struct {
@@ -119,7 +116,7 @@ func (i *JumpCC) Type() InsType {
 	return JMP_CC
 }
 func (i *JumpCC) String() string {
-	return join("jump_cc", i.Code, i.Name)
+	return node.Join(false, "jump_cc", i.Code, i.Name)
 }
 
 type SetCC struct {
@@ -131,7 +128,7 @@ func (i *SetCC) Type() InsType {
 	return SET_CC
 }
 func (i *SetCC) String() string {
-	return join("set_cc", i.Code, i.Value)
+	return node.Join(false, "set_cc", i.Code, i.Value)
 }
 
 type Label struct {
@@ -142,7 +139,7 @@ func (i *Label) Type() InsType {
 	return LABEL
 }
 func (i *Label) String() string {
-	return join("label", i.Name)
+	return node.Join(false, "label", i.Name)
 }
 
 type AllocateStack struct {
@@ -153,7 +150,7 @@ func (i *AllocateStack) Type() InsType {
 	return ALLOCATE_STACK
 }
 func (i *AllocateStack) String() string {
-	return join("allocate_stack", fmt.Sprintf("%d", i.Size))
+	return node.Join(false, "allocate_stack", fmt.Sprintf("%d", i.Size))
 }
 
 type Return struct{}

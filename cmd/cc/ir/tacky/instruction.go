@@ -1,5 +1,7 @@
 package tacky
 
+import "cc260717/internal/node"
+
 type InsType int
 
 const (
@@ -15,7 +17,7 @@ const (
 
 type Instruction interface {
 	Type() InsType
-	Node
+	node.Node
 }
 
 type Return struct {
@@ -26,7 +28,7 @@ func (i *Return) Type() InsType {
 	return RETURN
 }
 func (i *Return) String() string {
-	return join("return", i.Value)
+	return add_scolon(node.Join(false, "return", i.Value))
 }
 
 type UnaryOpType int
@@ -46,7 +48,7 @@ func (i *Unary) Type() InsType {
 	return UNARY
 }
 func (i *Unary) String() string {
-	return join("unary", i.Operator, i.Src, i.Dst)
+	return add_scolon(node.Join(false, "unary", i.Operator, i.Src, i.Dst))
 }
 
 type BinaryOpType int
@@ -82,7 +84,7 @@ func (i *Binary) Type() InsType {
 	return BINARY
 }
 func (i *Binary) String() string {
-	return join("binary", i.Operator, i.Src1, i.Src2, i.Dst)
+	return add_scolon(node.Join(false, "binary", i.Operator, i.Src1, i.Src2, i.Dst))
 }
 
 type Copy struct {
@@ -94,7 +96,7 @@ func (i *Copy) Type() InsType {
 	return COPY
 }
 func (i *Copy) String() string {
-	return join("copy", i.Src, i.Dst)
+	return add_scolon(node.Join(false, "copy", i.Src, i.Dst))
 }
 
 type Jump struct {
@@ -105,7 +107,7 @@ func (i *Jump) Type() InsType {
 	return JUMP
 }
 func (i *Jump) String() string {
-	return join("jump", i.Target)
+	return add_scolon(node.Join(false, "jump", i.Target))
 }
 
 type JumpIfZero struct {
@@ -117,7 +119,7 @@ func (i *JumpIfZero) Type() InsType {
 	return JUMP_IF_ZERO
 }
 func (i *JumpIfZero) String() string {
-	return join("jump_if_zero", i.Condition, i.Target)
+	return add_scolon(node.Join(false, "jump_if_zero", i.Condition, i.Target))
 }
 
 type JumpIfNotZero struct {
@@ -129,7 +131,7 @@ func (i *JumpIfNotZero) Type() InsType {
 	return JUMP_IF_NOT_ZERO
 }
 func (i *JumpIfNotZero) String() string {
-	return join("jump_if_not_zero", i.Condition, i.Target)
+	return add_scolon(node.Join(false, "jump_if_not_zero", i.Condition, i.Target))
 }
 
 type Label struct {
@@ -140,5 +142,9 @@ func (i *Label) Type() InsType {
 	return LABEL
 }
 func (i *Label) String() string {
-	return join("label", i.Name)
+	return add_scolon(node.Join(false, "label", i.Name))
+}
+
+func add_scolon(s string) string {
+	return s + ";"
 }

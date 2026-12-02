@@ -19,7 +19,7 @@ type FunctionDefinition struct {
 }
 
 func (n *FunctionDefinition) String() string {
-	return node.ToSExpression(n.Name, n.Block)
+	return node.Join(true, n.Name, n.Block)
 }
 
 type BlockItemType int

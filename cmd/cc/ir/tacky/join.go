@@ -1,8 +1,6 @@
 package tacky
 
 import (
-	"bytes"
-
 	"cc260717/cmd/cc/util"
 )
 
@@ -50,28 +48,4 @@ func (op BinaryOpType) String() string {
 	}
 
 	return s
-}
-
-func join(args ...any) string {
-	var out bytes.Buffer
-
-	for i, a := range args {
-		switch t := a.(type) {
-		case string:
-			out.WriteString(t)
-		case Node:
-			out.WriteString(t.String())
-		case nil:
-			// do nothing
-		default:
-			util.Exit_with_printf("cannot stringify unknown value %v", t)
-		}
-
-		if i < len(args)-1 {
-			out.WriteString(" ")
-		}
-	}
-	out.WriteString(";")
-
-	return out.String()
 }
