@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cc260717/cmd/cc/util"
 	"fmt"
 	"os"
 	"os/exec"
@@ -34,10 +35,10 @@ func test(args []string) {
 		os.Exit(1)
 	}
 
-	execute_command("go", "generate", "./...")
-	execute_command("go", "fmt", srcdir+"/...")
-	execute_command("go", "vet", srcdir+"/...")
-	execute_command("go", "test", srcdir+"/...")
+	run("go", "generate", "./...")
+	run("go", "fmt", srcdir+"/...")
+	run("go", "vet", srcdir+"/...")
+	run("go", "test", srcdir+"/...")
 }
 func build(args []string) {
 	app_name := args[0]
@@ -50,21 +51,21 @@ func build(args []string) {
 	// we generate, vet, test source code all in test(), and assume that
 	// the makefile will always invoke test() before build(),
 	// so in build() we only build the binary
-	execute_command("go", "build", "-o", BIN_PATH+"/"+app_name, srcdir)
+	run("go", "build", "-o", BIN_PATH+"/"+app_name, srcdir)
 }
 
 func print_help() {
 	fmt.Printf("help message")
 }
 
-func execute_command(app string, args ...string) {
-	cmd := exec.Command(app, args...)
+func run(name string, args ...string) {
+	cmd := exec.Command(name, args...)
 
-	stdout, err := cmd.Output()
-	if err != nil {
-		fmt.Println(err.Error())
+	cmd.Stderr = os.Stderr
+	cmd.Stdout = os.Stdout
+
+	if err := cmd.Run(); err != nil {
+		util.Exit_with_error(err)
 		os.Exit(1)
 	}
-
-	fmt.Print(string(stdout))
 }

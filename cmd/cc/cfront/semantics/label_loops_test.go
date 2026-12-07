@@ -2,6 +2,7 @@ package semantics
 
 import (
 	"cc260717/internal/unittest"
+
 	"testing"
 )
 
@@ -26,6 +27,33 @@ func TestWhileLabeling(t *testing.T) {
 			Name:   "nested while with two breaks",
 			Src:    "while (1) { while (1) break; break; }",
 			Expect: "(while w:0 1 ((while w:1 1 (break w:1)) (break w:0)))",
+		},
+	}
+
+	check_stmt(t, tt)
+}
+
+func TestDoWhileLabeling(t *testing.T) {
+	tt := []unittest.NamedTestPair{
+		{
+			Name:   "break",
+			Src:    "do break; while (1);",
+			Expect: "(do-while d:0 (break d:0) 1)",
+		},
+		{
+			Name:   "continue",
+			Src:    "do continue; while (1);",
+			Expect: "(do-while d:0 (continue d:0) 1)",
+		},
+		{
+			Name:   "nested do-while with a single break",
+			Src:    "do do break; while (1); while (1);",
+			Expect: "(do-while d:0 (do-while d:1 (break d:1) 1) 1)",
+		},
+		{
+			Name:   "nested do-while with two breaks",
+			Src:    "do { do break; while (1); break; } while (1);",
+			Expect: "(do-while d:0 ((do-while d:1 (break d:1) 1) (break d:0)) 1)",
 		},
 	}
 
