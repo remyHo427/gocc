@@ -74,24 +74,35 @@ func (s *ContinueStmt) String() string {
 }
 
 type WhileStmt struct {
+	Label     string
 	Condition Expr
 	Body      Stmt
 }
 
 func (s *WhileStmt) String() string {
-	return node.Join(true, "while", s.Condition, s.Body)
+	if s.Label != "" {
+		return node.Join(true, "while", s.Label, s.Condition, s.Body)
+	} else {
+		return node.Join(true, "while", s.Condition, s.Body)
+	}
 }
 
 type DoWhileStmt struct {
+	Label     string
 	Body      Stmt
 	Condition Expr
 }
 
 func (s *DoWhileStmt) String() string {
-	return node.Join(true, "do-while", s.Body, s.Condition)
+	if s.Label != "" {
+		return node.Join(true, "do-while", s.Label, s.Body, s.Condition)
+	} else {
+		return node.Join(true, "do-while", s.Body, s.Condition)
+	}
 }
 
 type ForStmt struct {
+	Label     string
 	Init      ForInit
 	Condition *Expr
 	Post      *Expr
@@ -112,7 +123,11 @@ func (s *ForStmt) String() string {
 		post = (*s.Post).String()
 	}
 
-	return node.Join(true, "for", s.Init.String(), cond, post, s.Body)
+	if s.Label != "" {
+		return node.Join(true, "for", s.Label, s.Init.String(), cond, post, s.Body)
+	} else {
+		return node.Join(true, "for", s.Init.String(), cond, post, s.Body)
+	}
 }
 
 type ForInitType int

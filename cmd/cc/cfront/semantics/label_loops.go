@@ -10,6 +10,7 @@ func (c *Checker) label_loops(program ast.Program) ast.Program {
 
 	return ast.Program{
 		FuncDef: ast.FunctionDefinition{
+			Name: program.FuncDef.Name,
 			Block: ast.Block{
 				BlockItems: c.label_blocks(
 					program.FuncDef.Block.BlockItems,
@@ -54,9 +55,17 @@ func (c *Checker) label_stmt(stmt ast.Stmt, currentLabel string) ast.Stmt {
 	case *ast.NullStmt:
 		return t
 	case *ast.IfStmt:
-		return c.annotate_stmt(t, currentLabel)
+		return &ast.IfStmt{
+			Condition: t.Condition,
+			Then:      c.label_stmt(t.Then, currentLabel),
+			Else:      c.label_stmt(t.Else, currentLabel),
+		}
 	case *ast.CompoundStmt:
-		return c.annotate_stmt(t, currentLabel)
+		return &ast.CompoundStmt{
+			Block: ast.Block{
+				BlockItems: c.label_blocks(t.Block.BlockItems, currentLabel),
+			},
+		}
 	case *ast.BreakStmt:
 		if currentLabel == "" {
 			util.Exit_with_println("break statement outside of loop")
@@ -72,7 +81,7 @@ func (c *Checker) label_stmt(stmt ast.Stmt, currentLabel string) ast.Stmt {
 			return c.annotate_stmt(t, currentLabel)
 		}
 	case *ast.WhileStmt:
-		new_label := c.make_label("while")
+		new_label := c.make_label("w")
 		labeled_body := c.label_stmt(t.Body, new_label)
 		labeled_stmt := ast.WhileStmt{
 			Condition: t.Condition,
@@ -80,7 +89,7 @@ func (c *Checker) label_stmt(stmt ast.Stmt, currentLabel string) ast.Stmt {
 		}
 		return c.annotate_stmt(&labeled_stmt, new_label)
 	case *ast.DoWhileStmt:
-		new_label := c.make_label("do")
+		new_label := c.make_label("d")
 		labeled_body := c.label_stmt(t.Body, new_label)
 		labeled_stmt := ast.DoWhileStmt{
 			Condition: t.Condition,
@@ -88,7 +97,7 @@ func (c *Checker) label_stmt(stmt ast.Stmt, currentLabel string) ast.Stmt {
 		}
 		return c.annotate_stmt(&labeled_stmt, new_label)
 	case *ast.ForStmt:
-		new_label := c.make_label("for")
+		new_label := c.make_label("f")
 		labeled_body := c.label_stmt(t.Body, new_label)
 		labeled_stmt := ast.ForStmt{
 			Init:      t.Init,
@@ -115,17 +124,9 @@ func (c *Checker) annotate_stmt(stmt ast.Stmt, currentLabel string) ast.Stmt {
 	case *ast.NullStmt:
 		return t
 	case *ast.IfStmt:
-		return &ast.IfStmt{
-			Condition: t.Condition,
-			Then:      c.annotate_stmt(t.Then, currentLabel),
-			Else:      c.annotate_stmt(t.Else, currentLabel),
-		}
+		return t
 	case *ast.CompoundStmt:
-		return &ast.CompoundStmt{
-			Block: ast.Block{
-				BlockItems: c.label_blocks(t.Block.BlockItems, currentLabel),
-			},
-		}
+		return t
 	case *ast.BreakStmt:
 		return &ast.BreakStmt{
 			Label: currentLabel,
@@ -136,20 +137,23 @@ func (c *Checker) annotate_stmt(stmt ast.Stmt, currentLabel string) ast.Stmt {
 		}
 	case *ast.WhileStmt:
 		return &ast.WhileStmt{
+			Label:     currentLabel,
 			Condition: t.Condition,
-			Body:      c.annotate_stmt(t.Body, currentLabel),
+			Body:      t.Body,
 		}
 	case *ast.DoWhileStmt:
 		return &ast.DoWhileStmt{
-			Body:      c.annotate_stmt(t.Body, currentLabel),
+			Label:     currentLabel,
+			Body:      t.Body,
 			Condition: t.Condition,
 		}
 	case *ast.ForStmt:
 		return &ast.ForStmt{
+			Label:     currentLabel,
 			Init:      t.Init,
 			Condition: t.Condition,
 			Post:      t.Post,
-			Body:      c.annotate_stmt(t.Body, currentLabel),
+			Body:      t.Body,
 		}
 	case nil:
 		// do nothing

@@ -33,7 +33,7 @@ func (c *Checker) make_temporary(s string) string {
 	return ns
 }
 func (c *Checker) make_label(s string) string {
-	ns := fmt.Sprintf("%s.%d", s, c.lblCount)
+	ns := fmt.Sprintf("%s:%d", s, c.lblCount)
 	c.lblCount++
 	return ns
 }

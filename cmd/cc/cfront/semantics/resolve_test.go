@@ -69,17 +69,17 @@ func TestStmt(t *testing.T) {
 		{
 			Name:   "while",
 			Src:    "while (a) a;",
-			Expect: "(while a.0 a.0)",
+			Expect: "(while w:0 a.0 a.0)",
 		},
 		{
 			Name:   "do while",
 			Src:    "do a; while (a);",
-			Expect: "(do-while a.0 a.0)",
+			Expect: "(do-while d:0 a.0 a.0)",
 		},
 		{
 			Name:   "for",
 			Src:    "for (a;a;a) a;",
-			Expect: "(for a.0 a.0 a.0 a.0)",
+			Expect: "(for f:0 a.0 a.0 a.0 a.0)",
 		},
 	}
 

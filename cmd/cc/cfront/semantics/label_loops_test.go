@@ -10,27 +10,23 @@ func TestWhileLabeling(t *testing.T) {
 		{
 			Name:   "break",
 			Src:    "while (1) break;",
-			Expect: "(while 1 (break while.0))",
+			Expect: "(while w:0 1 (break w:0))",
 		},
 		{
 			Name:   "continue",
 			Src:    "while (1) continue;",
-			Expect: "(while 1 (continue while.0))",
+			Expect: "(while w:0 1 (continue w:0))",
 		},
 		{
 			Name:   "nested while with a single break",
-			Src:    "while (1) while (2) break;",
-			Expect: "(while 1 (while 2 (break while.0)))",
+			Src:    "while (1) while (1) break;",
+			Expect: "(while w:0 1 (while w:1 1 (break w:1)))",
 		},
-		// failing
-		// {
-		// 	Name:   "nested while with two breaks",
-		// 	Src:    "while (1) { while (2) break; break; }",
-		// 	Expect: "(while 1 ((while 2 (break while.1)) (break while.0)))",
-		// 	// actual output is:
-		// 	// "(while 1 ((while 2 (break while.2)) (break while.0)))",
-		// 	// which is wrong.
-		// },
+		{
+			Name:   "nested while with two breaks",
+			Src:    "while (1) { while (1) break; break; }",
+			Expect: "(while w:0 1 ((while w:1 1 (break w:1)) (break w:0)))",
+		},
 	}
 
 	check_stmt(t, tt)
