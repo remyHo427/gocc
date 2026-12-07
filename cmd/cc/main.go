@@ -92,10 +92,7 @@ func compile_file(flags CmdFlags, file string) {
 	}
 
 	// use gcc to preprocess
-	cmd := exec.Command("gcc", "-E", "-P", file, "-o", tmp_file)
-	if err := cmd.Run(); err != nil {
-		util.Exit_with_error(err)
-	}
+	run("gcc", "-E", "-P", file, "-o", tmp_file)
 
 	// stop at preprocessing
 	if flags.Preprocess {
@@ -131,13 +128,9 @@ func compile_file(flags CmdFlags, file string) {
 
 	// use gcc to assemble and link
 	if flags.Compile {
-		cmd = exec.Command("gcc", "-c", tmp_asm)
+		run("gcc", "-c", tmp_asm)
 	} else {
-		cmd = exec.Command("gcc", tmp_asm, "-o", flags.Output)
-	}
-
-	if err := cmd.Run(); err != nil {
-		util.Exit_with_error(err)
+		run("gcc", tmp_asm, "-o", flags.Output)
 	}
 	os.Remove(tmp_asm)
 }
@@ -175,4 +168,14 @@ func compile(filename string, src string) string {
 
 	g := cg.New()
 	return g.Generate(asm)
+}
+func run(name string, args ...string) {
+	cmd := exec.Command(name, args...)
+
+	cmd.Stderr = os.Stderr
+	cmd.Stdout = os.Stdout
+
+	if err := cmd.Run(); err != nil {
+		util.Exit_with_error(err)
+	}
 }
