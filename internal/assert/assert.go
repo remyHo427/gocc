@@ -6,7 +6,7 @@ func Equal[T comparable](t *testing.T, actual T, expect T) {
 	t.Helper()
 
 	if actual != expect {
-		t.Errorf("expect %v (%T), got %v (%T)\n",
+		t.Errorf("\n\texpect:\t%v (%T)\n\tgot: \t%v (%T)\n",
 			expect, expect, actual, actual)
 	}
 }
