@@ -59,3 +59,16 @@ func TestDoWhileLabeling(t *testing.T) {
 
 	check_stmt(t, tt)
 }
+
+func TestForLoopLabeling(t *testing.T) {
+	tt := []unittest.NamedTestPair{
+		{
+			Name:   "break",
+			Src:    "for (;;) break;",
+			Expect: "(for f:0 (null) (null) (null) (break f:0))",
+		},
+		// write more tests here
+	}
+
+	check_stmt(t, tt)
+}

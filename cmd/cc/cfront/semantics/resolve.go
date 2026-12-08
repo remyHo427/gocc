@@ -116,16 +116,19 @@ func (c *Checker) resolve_stmt(stmt ast.Stmt, s Store) ast.Stmt {
 		}
 	case *ast.ForStmt:
 		ns := s.copy()
-		init := c.resolve_for_init(t.Init, ns)
-		cond := c.resolve_optional_expr(t.Condition, ns)
-		post := c.resolve_optional_expr(t.Post, ns)
-		body := c.resolve_stmt(t.Body, ns)
-		return &ast.ForStmt{
-			Init:      *init,
-			Condition: &cond,
-			Post:      &post,
-			Body:      body,
+
+		for_stmt := ast.ForStmt{}
+		for_stmt.Init = *c.resolve_for_init(t.Init, ns)
+
+		if cond := c.resolve_optional_expr(t.Condition, ns); cond != nil {
+			for_stmt.Condition = &cond
 		}
+		if post := c.resolve_optional_expr(t.Post, ns); post != nil {
+			for_stmt.Post = &post
+		}
+		for_stmt.Body = c.resolve_stmt(t.Body, ns)
+
+		return &for_stmt
 	case nil:
 		// do nothing
 		return nil
