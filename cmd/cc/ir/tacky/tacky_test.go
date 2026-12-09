@@ -168,32 +168,91 @@ func TestBinary(t *testing.T) {
 
 func TestLogicalBinary(t *testing.T) {
 	tt := []unittest.NamedTestObj{
+		// label format: "lb." + ( "and.false" | "and.end" ) + ".<lblCount>"
 		{
 			Name: "logical and",
 			Src:  "1 && 0;",
 			Expect: []string{
-				"jump_if_zero 1 lb.0;",
-				"jump_if_zero 0 lb.0;",
+				"jump_if_zero 1 lb.and.false.0;",
+				"jump_if_zero 0 lb.and.false.0;",
 				"copy 1 tmp.0;",
-				"jump lb.1;",
-				"label lb.0;",
+				"jump lb.and.end.1;",
+				"label lb.and.false.0;",
 				"copy 0 tmp.0;",
-				"label lb.1;",
+				"label lb.and.end.1;",
 			},
 		},
+		// label format: "lb." + ( "or.true" | "or.end" ) + ".<lblCount>"
 		{
 			Name: "logical or",
 			Src:  "1 || 0;",
 			Expect: []string{
-				"jump_if_not_zero 1 lb.0;",
-				"jump_if_not_zero 0 lb.0;",
+				"jump_if_not_zero 1 lb.or.true.0;",
+				"jump_if_not_zero 0 lb.or.true.0;",
 				"copy 0 tmp.0;",
-				"jump lb.1;",
-				"label lb.0;",
+				"jump lb.or.end.1;",
+				"label lb.or.true.0;",
 				"copy 1 tmp.0;",
-				"label lb.1;",
+				"label lb.or.end.1;",
 			},
 		},
+	}
+
+	Check(t, tt)
+}
+
+func TestIfStmt(t *testing.T) {
+	// label format: "lb." + ( "if.end" | "if.else" ) + ".<lblCount>"
+	tt := []unittest.NamedTestObj{
+		{
+			Name: "simple if",
+			Src:  "if (1) ;",
+			Expect: []string{
+				"jump_if_zero 1 lb.if.end.0;",
+				// then part, empy here
+				"jump lb.if.end.0;",
+				// no else
+				"label lb.if.end.0;",
+			},
+		},
+		{
+			Name: "if else",
+			Src:  "if (1) ; else ;",
+			Expect: []string{
+				"jump_if_zero 1 lb.if.else.1;",
+				// then part, empty here
+				"jump lb.if.end.0;",
+				"label lb.if.else.1;",
+				// else part, empty here
+				"label lb.if.end.0;",
+			},
+		},
+		// complete this test
+		// {
+		// 	Name: "if else if else",
+		// 	Src:  "if (1) ; else if (2) ; else ;",
+		// 	Expect: []string{
+		// 	},
+		// },
+	}
+
+	Check(t, tt)
+}
+func TestDoWhile(t *testing.T) {
+	// label format: "lb." + "<loop_label>" ( + ".b" | ".c" )? + ".<lblCount>"
+	tt := []unittest.NamedTestObj{
+		{
+			Name: "a single loop",
+			Src:  "do ; while (1);",
+			Expect: []string{
+				"label lb.d.0.0;",
+				// body, empty here
+				"label lb.d.0.c.1;",
+				"jump_if_not_zero 1 lb.d.0.0;",
+				"label lb.d.0.b.2;",
+			},
+		},
+		// add more tests here
 	}
 
 	Check(t, tt)

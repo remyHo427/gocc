@@ -56,7 +56,9 @@ func TestObj(t *testing.T, f func(string) []string, tt []NamedTestObj) {
 			}
 
 			for i, actual := range actuals {
-				assert.Equal(t, actual, test.Expect[i])
+				if !assert.Equal(t, actual, test.Expect[i]) {
+					t.Errorf("\n\tfailed at expect[%d]\n", i)
+				}
 			}
 		})
 	}

@@ -69,12 +69,12 @@ func TestStmt(t *testing.T) {
 		{
 			Name:   "while",
 			Src:    "while (a) a;",
-			Expect: "(while w:0 a.0 a.0)",
+			Expect: "(while w.0 a.0 a.0)",
 		},
 		{
 			Name:   "do while",
 			Src:    "do a; while (a);",
-			Expect: "(do-while d:0 a.0 a.0)",
+			Expect: "(do-while d.0 a.0 a.0)",
 		},
 	}
 
@@ -86,37 +86,37 @@ func TestForStmt(t *testing.T) {
 		{
 			Name:   "no init, no cond, no post",
 			Src:    "for (;;) a;",
-			Expect: "(for f:0 (null) (null) (null) a.0)",
+			Expect: "(for f.0 (null) (null) (null) a.0)",
 		},
 		{
 			Name:   "init, no cond, no post",
 			Src:    "for (a;;) a;",
-			Expect: "(for f:0 a.0 (null) (null) a.0)",
+			Expect: "(for f.0 a.0 (null) (null) a.0)",
 		},
 		{
 			Name:   "no init, cond, no post",
 			Src:    "for (;a;) a;",
-			Expect: "(for f:0 (null) a.0 (null) a.0)",
+			Expect: "(for f.0 (null) a.0 (null) a.0)",
 		},
 		{
 			Name:   "init, cond, no post",
 			Src:    "for (;;a) a;",
-			Expect: "(for f:0 (null) (null) a.0 a.0)",
+			Expect: "(for f.0 (null) (null) a.0 a.0)",
 		},
 		{
 			Name:   "init, cond, post",
 			Src:    "for (a;a;a) a;",
-			Expect: "(for f:0 a.0 a.0 a.0 a.0)",
+			Expect: "(for f.0 a.0 a.0 a.0 a.0)",
 		},
 		{
 			Name:   "decl init",
 			Src:    "for (int b = 0;b;b) b;",
-			Expect: "(for f:0 (declaration b.1 0) b.1 b.1 b.1)",
+			Expect: "(for f.0 (declaration b.1 0) b.1 b.1 b.1)",
 		},
 		{
 			Name:   "decl without init expr",
 			Src:    "for (int b;b;b) b;",
-			Expect: "(for f:0 (declaration b.1 ) b.1 b.1 b.1)",
+			Expect: "(for f.0 (declaration b.1 ) b.1 b.1 b.1)",
 		},
 	}
 

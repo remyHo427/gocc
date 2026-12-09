@@ -11,6 +11,7 @@ for i in *.c ; do
 
   if [ ! $? -eq 0 ]; then 
     echo "failed to compile!"
+    continue
   fi
   
   ./a.out
@@ -19,7 +20,7 @@ for i in *.c ; do
   ./a.out
   correct=$?
 
-  if [ $actual -eq $correct ]; then
+  if [ $actual -eq $correct ] ; then
     echo "ok!"
   fi
 done

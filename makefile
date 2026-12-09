@@ -14,5 +14,5 @@ make: test
 
 compile_test: make
 	@(cp $(BIN_PATH)/mycc $(TEST_PATH))
-	@(cd $(TEST_PATH) && ./test_all.sh)
+	@(cd $(TEST_PATH) && (./test_all.sh))
 

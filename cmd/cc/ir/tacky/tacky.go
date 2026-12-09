@@ -1,24 +1,21 @@
 package tacky
 
 import (
-	"fmt"
-
 	"cc260717/cmd/cc/cfront/ast"
 	"cc260717/cmd/cc/cfront/lex"
 	"cc260717/cmd/cc/util"
+	"fmt"
 )
 
 type TackyGenerator struct {
-	ins       []Instruction
-	new_name  func() string
-	new_label func() string
+	ins      []Instruction
+	count    int
+	lblCount int
 }
 
 func New() TackyGenerator {
 	return TackyGenerator{
-		ins:       []Instruction{},
-		new_name:  make_name("tmp", 0),
-		new_label: make_name("lb", 0),
+		ins: []Instruction{},
 	}
 }
 
@@ -72,14 +69,16 @@ func (g *TackyGenerator) generate_instructions(body ast.Stmt) {
 		g.generate_block(t.Block)
 	case *ast.NullStmt:
 		// do nothing
+	case *ast.DoWhileStmt:
+		g.generate_do_while_stmt(*t)
 	default:
 		util.Exit_with_printf("unknown stmt %v (%T)\n", t, t)
 	}
 }
 
 func (g *TackyGenerator) generate_if_stmt(stmt ast.IfStmt) {
-	var end_label = g.new_label()
-	var else_label = g.new_label()
+	var end_label = g.new_label("if.end")
+	var else_label = g.new_label("if.else")
 	var condition = g.generate_value(stmt.Condition)
 
 	if stmt.Else != nil {
@@ -98,6 +97,19 @@ func (g *TackyGenerator) generate_if_stmt(stmt ast.IfStmt) {
 	}
 
 	g.push(&Label{Name: end_label})
+}
+
+func (g *TackyGenerator) generate_do_while_stmt(stmt ast.DoWhileStmt) {
+	var start_label = g.new_label(stmt.Label)
+	var continue_label = g.new_label(stmt.Label + ".c")
+	var break_label = g.new_label(stmt.Label + ".b")
+
+	g.push(&Label{Name: start_label})
+	g.generate_instructions(stmt.Body)
+	g.push(&Label{Name: continue_label})
+	v := g.generate_value(stmt.Condition)
+	g.push(&JumpIfNotZero{Condition: v, Target: start_label})
+	g.push(&Label{Name: break_label})
 }
 
 func (g *TackyGenerator) generate_value(expr ast.Expr) Value {
@@ -127,10 +139,10 @@ func (g *TackyGenerator) generate_value(expr ast.Expr) Value {
 }
 
 func (g *TackyGenerator) generate_ternary_expr_value(expr ast.TernaryExpr) Value {
-	condition := g.generate_value(expr.Condition)
-	end_label := g.new_label()
-	e2_label := g.new_label()
-	result := &Variable{Name: g.new_name()}
+	var condition = g.generate_value(expr.Condition)
+	var end_label = g.new_label("tern.end")
+	var e2_label = g.new_label("tern.end2")
+	var result = &Variable{Name: g.new_tmp()}
 
 	g.push(&JumpIfZero{Condition: condition, Target: e2_label})
 	v1 := g.generate_value(expr.Then)
@@ -151,7 +163,7 @@ func (g *TackyGenerator) generate_unary_expr_value(expr ast.UnaryExpr) Value {
 	})
 
 	src := g.generate_value(expr.Expr)
-	dst_name := g.new_name()
+	dst_name := g.new_tmp()
 	dst := &Variable{dst_name}
 	op := op_map(expr.Operator)
 	g.push(&Unary{op, src, dst})
@@ -196,15 +208,16 @@ func (g *TackyGenerator) generate_binary_expr_value(expr ast.BinaryExpr) Value {
 }
 
 func (g *TackyGenerator) generate_binary(op BinaryOpType, expr ast.BinaryExpr) Value {
-	v1 := g.generate_value(expr.Left)
-	v2 := g.generate_value(expr.Right)
-	dst := &Variable{g.new_name()}
+	var v1 = g.generate_value(expr.Left)
+	var v2 = g.generate_value(expr.Right)
+	var dst = &Variable{g.new_tmp()}
+
 	g.push(&Binary{op, v1, v2, dst})
 	return dst
 }
 func (g *TackyGenerator) generate_logical_and(expr ast.BinaryExpr) Value {
-	if_false_label := g.new_label()
-	end_label := g.new_label()
+	var if_false_label = g.new_label("and.false")
+	var end_label = g.new_label("and.end")
 
 	v1 := g.generate_value(expr.Left)
 	g.push(&JumpIfZero{
@@ -218,7 +231,7 @@ func (g *TackyGenerator) generate_logical_and(expr ast.BinaryExpr) Value {
 		Target:    if_false_label,
 	})
 
-	result := &Variable{Name: g.new_name()}
+	result := &Variable{Name: g.new_tmp()}
 	g.push(&Copy{&Constant{1}, result})
 	g.push(&Jump{Target: end_label})
 
@@ -230,8 +243,8 @@ func (g *TackyGenerator) generate_logical_and(expr ast.BinaryExpr) Value {
 	return result
 }
 func (g *TackyGenerator) generate_logical_or(expr ast.BinaryExpr) Value {
-	if_true_label := g.new_label()
-	end_label := g.new_label()
+	var if_true_label = g.new_label("or.true")
+	var end_label = g.new_label("or.end")
 
 	v1 := g.generate_value(expr.Left)
 	g.push(&JumpIfNotZero{
@@ -245,7 +258,7 @@ func (g *TackyGenerator) generate_logical_or(expr ast.BinaryExpr) Value {
 		Target:    if_true_label,
 	})
 
-	result := &Variable{Name: g.new_name()}
+	result := &Variable{Name: g.new_tmp()}
 	g.push(&Copy{&Constant{0}, result})
 	g.push(&Jump{Target: end_label})
 
@@ -263,13 +276,13 @@ func (g *TackyGenerator) clear() {
 func (g *TackyGenerator) push(ins Instruction) {
 	g.ins = append(g.ins, ins)
 }
-
-func make_name(prefix string, startAt int) func() string {
-	counter := startAt
-
-	return func() string {
-		s := fmt.Sprintf("%s.%d", prefix, counter)
-		counter++
-		return s
-	}
+func (g *TackyGenerator) new_tmp() string {
+	ns := fmt.Sprintf("tmp.%d", g.count)
+	g.count++
+	return ns
+}
+func (g *TackyGenerator) new_label(s string) string {
+	ns := fmt.Sprintf("lb.%s.%d", s, g.lblCount)
+	g.lblCount++
+	return ns
 }
