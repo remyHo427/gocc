@@ -205,7 +205,7 @@ func TestIfStmt(t *testing.T) {
 	// label format: "lb." + ( "if.end" | "if.else" ) + ".<lblCount>"
 	tt := []unittest.NamedTestObj{
 		{
-			Name: "simple if",
+			Name: "if",
 			Src:  "if (1) ;",
 			Expect: []string{
 				"jump_if_zero 1 lb.if.end.0;",
@@ -238,8 +238,8 @@ func TestIfStmt(t *testing.T) {
 
 	Check(t, tt)
 }
-func TestDoWhile(t *testing.T) {
-	// label format: "lb." + "<loop_label>" ( + ".b" | ".c" )? + ".<lblCount>"
+func TestDoWhileStmt(t *testing.T) {
+	// label format: "lb." + "<loop_label>" + ( ".b" | ".c" )? + ".<lblCount>"
 	tt := []unittest.NamedTestObj{
 		{
 			Name: "a single loop",
@@ -250,6 +250,48 @@ func TestDoWhile(t *testing.T) {
 				"label lb.d.0.c.1;",
 				"jump_if_not_zero 1 lb.d.0.0;",
 				"label lb.d.0.b.2;",
+			},
+		},
+		// add more tests here
+	}
+
+	Check(t, tt)
+}
+
+func TestWhileStmt(t *testing.T) {
+	// label format: "lb." + "<loop_label>" + ( ".b" | ".c" ) + ".<lblCount>"
+	tt := []unittest.NamedTestObj{
+		{
+			Name: "a single loop",
+			Src:  "while (1) ;",
+			Expect: []string{
+				"label lb.w.0.c.0;",
+				"jump_if_zero 1 lb.w.0.b.1;",
+				// body, empty here
+				"jump lb.w.0.c.0;",
+				"label lb.w.0.b.1;",
+			},
+		},
+		// add more tests here
+	}
+
+	Check(t, tt)
+}
+func TestForStmt(t *testing.T) {
+	// label format: "lb." + "<loop_label>" + ( ".b" | ".c" )? + ".<lblCount>"
+	tt := []unittest.NamedTestObj{
+		{
+			Name: "a single loop",
+			Src:  "for (;;) ;",
+			Expect: []string{
+				// init, empty here
+				"label lb.f.0.0;",
+				// cond, empty here
+				// body, empty here
+				"label lb.f.0.c.1;",
+				// post, empty here
+				"label lb.f.0.0;",
+				"label lb.f.0.b.2;",
 			},
 		},
 		// add more tests here

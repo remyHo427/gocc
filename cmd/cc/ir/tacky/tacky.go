@@ -71,6 +71,10 @@ func (g *TackyGenerator) generate_instructions(body ast.Stmt) {
 		// do nothing
 	case *ast.DoWhileStmt:
 		g.generate_do_while_stmt(*t)
+	case *ast.WhileStmt:
+		g.generate_while_stmt(*t)
+	case *ast.ForStmt:
+		g.generate_for_stmt(*t)
 	default:
 		util.Exit_with_printf("unknown stmt %v (%T)\n", t, t)
 	}
@@ -92,24 +96,74 @@ func (g *TackyGenerator) generate_if_stmt(stmt ast.IfStmt) {
 
 	// generate else part if it exists
 	if stmt.Else != nil {
-		g.push(&Label{Name: else_label})
+		g.push_label(else_label)
 		g.generate_instructions(stmt.Else)
 	}
 
 	g.push(&Label{Name: end_label})
 }
-
 func (g *TackyGenerator) generate_do_while_stmt(stmt ast.DoWhileStmt) {
 	var start_label = g.new_label(stmt.Label)
 	var continue_label = g.new_label(stmt.Label + ".c")
 	var break_label = g.new_label(stmt.Label + ".b")
 
-	g.push(&Label{Name: start_label})
+	g.push_label(start_label)
 	g.generate_instructions(stmt.Body)
-	g.push(&Label{Name: continue_label})
+	g.push_label(continue_label)
 	v := g.generate_value(stmt.Condition)
 	g.push(&JumpIfNotZero{Condition: v, Target: start_label})
-	g.push(&Label{Name: break_label})
+	g.push_label(break_label)
+}
+func (g *TackyGenerator) generate_while_stmt(stmt ast.WhileStmt) {
+	var continue_label = g.new_label(stmt.Label + ".c")
+	var break_label = g.new_label(stmt.Label + ".b")
+
+	g.push_label(continue_label)
+	cond := g.generate_value(stmt.Condition)
+	g.push(&JumpIfZero{Condition: cond, Target: break_label})
+	g.generate_instructions(stmt.Body)
+	g.push(&Jump{Target: continue_label})
+	g.push_label(break_label)
+}
+func (g *TackyGenerator) generate_for_stmt(stmt ast.ForStmt) {
+	var start_label = g.new_label(stmt.Label)
+	var continue_label = g.new_label(stmt.Label + ".c")
+	var break_label = g.new_label(stmt.Label + ".b")
+
+	// init
+	g.generate_for_init_instructions(stmt.Init)
+
+	g.push_label(start_label)
+	// cond
+	if stmt.Condition != nil {
+		cond := g.generate_value(*stmt.Condition)
+		g.push(&JumpIfZero{Condition: cond, Target: break_label})
+	}
+
+	// for body
+	g.generate_instructions(stmt.Body)
+	g.push_label(continue_label)
+
+	// post
+	if stmt.Post != nil {
+		g.generate_value(*stmt.Post)
+	}
+
+	g.push_label(start_label)
+	g.push_label(break_label)
+}
+
+func (g *TackyGenerator) generate_for_init_instructions(init ast.ForInit) {
+	switch init.Type {
+	case ast.FOR_INIT_NULL:
+		// do nothing
+	case ast.FOR_INIT_DECL:
+		g.generate_declaration(init.InitDecl)
+	case ast.FOR_INIT_EXPR:
+		g.generate_value(init.InitExpr)
+	default:
+		util.Exit_with_printf("unknown ast.ForInit value %v", init.Type)
+	}
 }
 
 func (g *TackyGenerator) generate_value(expr ast.Expr) Value {
@@ -148,10 +202,10 @@ func (g *TackyGenerator) generate_ternary_expr_value(expr ast.TernaryExpr) Value
 	v1 := g.generate_value(expr.Then)
 	g.push(&Copy{Src: v1, Dst: result})
 	g.push(&Jump{Target: end_label})
-	g.push(&Label{Name: e2_label})
+	g.push_label(e2_label)
 	v2 := g.generate_value(expr.Else)
 	g.push(&Copy{Src: v2, Dst: result})
-	g.push(&Label{Name: end_label})
+	g.push_label(end_label)
 
 	return result
 }
@@ -235,10 +289,10 @@ func (g *TackyGenerator) generate_logical_and(expr ast.BinaryExpr) Value {
 	g.push(&Copy{&Constant{1}, result})
 	g.push(&Jump{Target: end_label})
 
-	g.push(&Label{Name: if_false_label})
+	g.push_label(if_false_label)
 	g.push(&Copy{&Constant{0}, result})
 
-	g.push(&Label{Name: end_label})
+	g.push_label(end_label)
 
 	return result
 }
@@ -262,10 +316,10 @@ func (g *TackyGenerator) generate_logical_or(expr ast.BinaryExpr) Value {
 	g.push(&Copy{&Constant{0}, result})
 	g.push(&Jump{Target: end_label})
 
-	g.push(&Label{Name: if_true_label})
+	g.push_label(if_true_label)
 	g.push(&Copy{&Constant{1}, result})
 
-	g.push(&Label{Name: end_label})
+	g.push_label(end_label)
 
 	return result
 }
@@ -275,6 +329,9 @@ func (g *TackyGenerator) clear() {
 }
 func (g *TackyGenerator) push(ins Instruction) {
 	g.ins = append(g.ins, ins)
+}
+func (g *TackyGenerator) push_label(name string) {
+	g.ins = append(g.ins, &Label{Name: name})
 }
 func (g *TackyGenerator) new_tmp() string {
 	ns := fmt.Sprintf("tmp.%d", g.count)
