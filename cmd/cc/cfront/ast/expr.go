@@ -1,7 +1,7 @@
 package ast
 
 import (
-	"fmt"
+	"strconv"
 
 	"cc260717/cmd/cc/cfront/lex"
 	"cc260717/internal/node"
@@ -16,7 +16,7 @@ type ConstantExpr struct {
 }
 
 func (e *ConstantExpr) String() string {
-	return fmt.Sprintf("%d", e.Value)
+	return strconv.Itoa(int(e.Value))
 }
 
 type UnaryExpr struct {

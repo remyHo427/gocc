@@ -1,7 +1,7 @@
 package asm
 
 import (
-	"fmt"
+	"strconv"
 
 	"cc260717/cmd/cc/util"
 	"cc260717/internal/node"
@@ -29,7 +29,7 @@ func (o *Immediate) Type() OperandType {
 	return IMM
 }
 func (o *Immediate) String() string {
-	return fmt.Sprintf("$%d", o.Value)
+	return "$" + strconv.Itoa(int(o.Value))
 }
 
 type Reg int
@@ -82,5 +82,5 @@ func (o *Stack) Type() OperandType {
 	return STACK
 }
 func (o *Stack) String() string {
-	return fmt.Sprintf("s%d", o.Size)
+	return "s" + strconv.Itoa(o.Size)
 }

@@ -4,7 +4,7 @@ import (
 	"cc260717/cmd/cc/cfront/ast"
 	"cc260717/cmd/cc/cfront/lex"
 	"cc260717/cmd/cc/util"
-	"fmt"
+	"strconv"
 )
 
 type TackyGenerator struct {
@@ -334,12 +334,12 @@ func (g *TackyGenerator) push_label(name string) {
 	g.ins = append(g.ins, &Label{Name: name})
 }
 func (g *TackyGenerator) new_tmp() string {
-	ns := fmt.Sprintf("tmp.%d", g.count)
+	ns := "tmp." + strconv.Itoa(g.count)
 	g.count++
 	return ns
 }
 func (g *TackyGenerator) new_label(s string) string {
-	ns := fmt.Sprintf("lb.%s.%d", s, g.lblCount)
+	ns := "lb." + s + "." + strconv.Itoa(g.lblCount)
 	g.lblCount++
 	return ns
 }

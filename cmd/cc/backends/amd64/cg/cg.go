@@ -3,6 +3,7 @@ package cg
 import (
 	"bytes"
 	"fmt"
+	"strconv"
 	"strings"
 
 	"cc260717/cmd/cc/backends/amd64/asm"
@@ -19,7 +20,7 @@ func New() CodeGenerator {
 
 func (g *CodeGenerator) Generate(src asm.Program) string {
 	g.emit_instruction(".globl", src.FuncDef.Name)
-	g.emit_str(fmt.Sprintf("%s:", src.FuncDef.Name))
+	g.emit_str(src.FuncDef.Name + ":")
 
 	// prologue
 	g.emit_instruction("pushq", "%rbp")
@@ -60,7 +61,7 @@ func (g *CodeGenerator) generate_instructions(src []asm.Instruction) {
 			g.emit_instruction("movl",
 				g.map_operand(t.Src, 4), g.map_operand(t.Dst, 4))
 		case *asm.AllocateStack:
-			g.emit_instruction("subq", fmt.Sprintf("$%d", t.Size), "%rsp")
+			g.emit_instruction("subq", "$"+strconv.Itoa(t.Size), "%rsp")
 		case *asm.Unary:
 			s, ok := asm_unary_op_map[t.Operator]
 			if !ok {
@@ -113,9 +114,9 @@ func (g *CodeGenerator) map_operand(src asm.Operand, byte_count int) string {
 	case *asm.Register:
 		return g.map_register(t, byte_count)
 	case *asm.Stack:
-		return fmt.Sprintf("%d(%%rbp)", t.Size)
+		return strconv.Itoa(t.Size) + "(%rbp)"
 	case *asm.Immediate:
-		return fmt.Sprintf("$%d", t.Value)
+		return "$" + strconv.Itoa(int(t.Value))
 	default:
 		util.Exit_with_printf("unknown operand %v\n", t)
 	}

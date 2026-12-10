@@ -3,7 +3,7 @@ package node
 import (
 	"bytes"
 	"cc260717/cmd/cc/util"
-	"fmt"
+	"strconv"
 )
 
 type Node interface {
@@ -23,7 +23,7 @@ func Join(recursive bool, args ...any) string {
 		case string:
 			out.WriteString(t)
 		case int:
-			fmt.Fprintf(&out, "%d", t)
+			out.WriteString(strconv.Itoa(t))
 		case rune:
 			out.WriteRune(t)
 		case nil:

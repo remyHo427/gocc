@@ -2,7 +2,6 @@ package asm
 
 import (
 	"cc260717/internal/node"
-	"fmt"
 )
 
 type InsType int
@@ -150,7 +149,7 @@ func (i *AllocateStack) Type() InsType {
 	return ALLOCATE_STACK
 }
 func (i *AllocateStack) String() string {
-	return node.Join(false, "allocate_stack", fmt.Sprintf("%d", i.Size))
+	return node.Join(false, "allocate_stack", i.Size)
 }
 
 type Return struct{}

@@ -28,7 +28,7 @@ func (i *Return) Type() InsType {
 	return RETURN
 }
 func (i *Return) String() string {
-	return add_scolon(node.Join(false, "return", i.Value))
+	return node.Join(false, "return", i.Value) + ";"
 }
 
 type UnaryOpType int
@@ -48,7 +48,7 @@ func (i *Unary) Type() InsType {
 	return UNARY
 }
 func (i *Unary) String() string {
-	return add_scolon(node.Join(false, "unary", i.Operator, i.Src, i.Dst))
+	return node.Join(false, "unary", i.Operator, i.Src, i.Dst) + ";"
 }
 
 type BinaryOpType int
@@ -84,7 +84,7 @@ func (i *Binary) Type() InsType {
 	return BINARY
 }
 func (i *Binary) String() string {
-	return add_scolon(node.Join(false, "binary", i.Operator, i.Src1, i.Src2, i.Dst))
+	return node.Join(false, "binary", i.Operator, i.Src1, i.Src2, i.Dst) + ";"
 }
 
 type Copy struct {
@@ -96,7 +96,7 @@ func (i *Copy) Type() InsType {
 	return COPY
 }
 func (i *Copy) String() string {
-	return add_scolon(node.Join(false, "copy", i.Src, i.Dst))
+	return node.Join(false, "copy", i.Src, i.Dst) + ";"
 }
 
 type Jump struct {
@@ -107,7 +107,7 @@ func (i *Jump) Type() InsType {
 	return JUMP
 }
 func (i *Jump) String() string {
-	return add_scolon(node.Join(false, "jump", i.Target))
+	return node.Join(false, "jump", i.Target) + ";"
 }
 
 type JumpIfZero struct {
@@ -119,7 +119,7 @@ func (i *JumpIfZero) Type() InsType {
 	return JUMP_IF_ZERO
 }
 func (i *JumpIfZero) String() string {
-	return add_scolon(node.Join(false, "jump_if_zero", i.Condition, i.Target))
+	return node.Join(false, "jump_if_zero", i.Condition, i.Target) + ";"
 }
 
 type JumpIfNotZero struct {
@@ -131,7 +131,7 @@ func (i *JumpIfNotZero) Type() InsType {
 	return JUMP_IF_NOT_ZERO
 }
 func (i *JumpIfNotZero) String() string {
-	return add_scolon(node.Join(false, "jump_if_not_zero", i.Condition, i.Target))
+	return node.Join(false, "jump_if_not_zero", i.Condition, i.Target) + ";"
 }
 
 type Label struct {
@@ -142,9 +142,5 @@ func (i *Label) Type() InsType {
 	return LABEL
 }
 func (i *Label) String() string {
-	return add_scolon(node.Join(false, "label", i.Name))
-}
-
-func add_scolon(s string) string {
-	return s + ";"
+	return node.Join(false, "label", i.Name) + ";"
 }

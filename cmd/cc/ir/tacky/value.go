@@ -2,7 +2,7 @@ package tacky
 
 import (
 	"cc260717/internal/node"
-	"fmt"
+	"strconv"
 )
 
 type ValType int
@@ -25,7 +25,7 @@ func (v *Constant) Type() ValType {
 	return CONST
 }
 func (v *Constant) String() string {
-	return fmt.Sprintf("%d", v.Value)
+	return strconv.Itoa(v.Value)
 }
 
 type Variable struct {

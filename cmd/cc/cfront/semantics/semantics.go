@@ -1,7 +1,7 @@
 package semantics
 
 import (
-	"fmt"
+	"strconv"
 
 	"cc260717/cmd/cc/cfront/ast"
 )
@@ -28,12 +28,12 @@ func (c *Checker) Check(tree ast.Program) ast.Program {
 }
 
 func (c *Checker) make_temporary(s string) string {
-	ns := fmt.Sprintf("%s.%d", s, c.count)
+	ns := s + "." + strconv.Itoa(c.count)
 	c.count++
 	return ns
 }
 func (c *Checker) make_label(s string) string {
-	ns := fmt.Sprintf("%s.%d", s, c.lblCount)
+	ns := s + "." + strconv.Itoa(c.lblCount)
 	c.lblCount++
 	return ns
 }
