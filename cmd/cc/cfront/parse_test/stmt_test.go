@@ -152,12 +152,11 @@ func TestForStmt(t *testing.T) {
 			Src:    "for (1;2;3) ;",
 			Expect: "(for 1 2 3 (null))",
 		},
-		// failing
-		// {
-		// 	Name:   "with break",
-		// 	Src:    "for (;;) break;",
-		// 	Expect: "(for (null) (null) (null) (break))",
-		// },
+		{
+			Name:   "with break",
+			Src:    "for (;;) break;",
+			Expect: "(for (null) (null) (null) (break))",
+		},
 	}
 	check_stmt(t, tt)
 }

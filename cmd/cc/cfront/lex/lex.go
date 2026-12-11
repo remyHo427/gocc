@@ -1,9 +1,10 @@
 package lex
 
 import (
-	"cc260717/internal/lexer"
 	"strconv"
 	"unicode"
+
+	"cc260717/internal/lexer"
 )
 
 var ERRTOK = Token{Type: ERR}
