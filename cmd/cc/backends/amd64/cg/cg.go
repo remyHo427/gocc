@@ -116,7 +116,7 @@ func (g *CodeGenerator) map_operand(src asm.Operand, byte_count int) string {
 	case *asm.Stack:
 		return strconv.Itoa(t.Size) + "(%rbp)"
 	case *asm.Immediate:
-		return "$" + strconv.Itoa(int(t.Value))
+		return "$" + strconv.FormatInt(t.Value, 10)
 	default:
 		util.Exit_with_printf("unknown operand %v\n", t)
 	}

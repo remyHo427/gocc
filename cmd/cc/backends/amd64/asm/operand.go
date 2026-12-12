@@ -29,7 +29,7 @@ func (o *Immediate) Type() OperandType {
 	return IMM
 }
 func (o *Immediate) String() string {
-	return "$" + strconv.Itoa(int(o.Value))
+	return "$" + strconv.FormatInt(o.Value, 10)
 }
 
 type Reg int

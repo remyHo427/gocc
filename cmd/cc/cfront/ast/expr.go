@@ -16,7 +16,7 @@ type ConstantExpr struct {
 }
 
 func (e *ConstantExpr) String() string {
-	return strconv.Itoa(int(e.Value))
+	return strconv.FormatInt(e.Value, 10)
 }
 
 type UnaryExpr struct {
