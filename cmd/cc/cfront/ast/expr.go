@@ -2,6 +2,7 @@ package ast
 
 import (
 	"strconv"
+	"strings"
 
 	"cc260717/cmd/cc/cfront/lex"
 	"cc260717/internal/node"
@@ -63,4 +64,19 @@ type TernaryExpr struct {
 
 func (e *TernaryExpr) String() string {
 	return node.RecJoin("ternary", e.Condition, e.Then, e.Else)
+}
+
+type FuncCallExpr struct {
+	Name string
+	Args []Expr
+}
+
+func (e *FuncCallExpr) String() string {
+	args_str := []string{}
+
+	for _, a := range e.Args {
+		args_str = append(args_str, a.String())
+	}
+
+	return node.RecJoin("func-call", e.Name, strings.Join(args_str, " "))
 }

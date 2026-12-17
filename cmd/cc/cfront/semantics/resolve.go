@@ -49,22 +49,22 @@ func (c *Checker) resolve_block_item(item ast.BlockItem, s Store) *ast.BlockItem
 
 func (c *Checker) resolve_decl(decl ast.Decl, s Store) ast.Decl {
 	switch t := decl.(type) {
-	case *ast.Declaration:
-		return c.resolve_declaration(*t, s)
+	case *ast.VarDecl:
+		return c.resolve_var_decl(*t, s)
 	default:
 		util.Exit_with_printf("unknown decl %v (%T)", t, t)
 		return nil
 	}
 }
 
-func (c *Checker) resolve_declaration(decl ast.Declaration, s Store) *ast.Declaration {
+func (c *Checker) resolve_var_decl(decl ast.VarDecl, s Store) *ast.VarDecl {
 	sym, ok := s[decl.Name]
 	if ok && sym.fromCurrentBlock {
 		util.Exit_with_printf("variable %s is already declared!\n", decl.Name)
 		return nil
 	}
 
-	result := ast.Declaration{}
+	result := ast.VarDecl{}
 	unique_name := c.make_temporary(decl.Name)
 	s[decl.Name] = Symbol{
 		name:             unique_name,
@@ -118,7 +118,9 @@ func (c *Checker) resolve_stmt(stmt ast.Stmt, s Store) ast.Stmt {
 		ns := s.copy()
 
 		for_stmt := ast.ForStmt{}
-		for_stmt.Init = *c.resolve_for_init(t.Init, ns)
+		if init := c.resolve_for_init(t.Init, ns); init != nil {
+			for_stmt.Init = *init
+		}
 
 		if cond := c.resolve_optional_expr(t.Condition, ns); cond != nil {
 			for_stmt.Condition = &cond
@@ -143,7 +145,7 @@ func (c *Checker) resolve_for_init(init ast.ForInit, s Store) *ast.ForInit {
 	case ast.FOR_INIT_DECL:
 		return &ast.ForInit{
 			Type:     ast.FOR_INIT_DECL,
-			InitDecl: c.resolve_decl(init.InitDecl, s),
+			InitDecl: *c.resolve_var_decl(init.InitDecl, s),
 		}
 	case ast.FOR_INIT_EXPR:
 		return &ast.ForInit{

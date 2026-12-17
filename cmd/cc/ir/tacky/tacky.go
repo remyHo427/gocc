@@ -46,7 +46,7 @@ func (g *TackyGenerator) generate_block(block ast.Block) {
 
 func (g *TackyGenerator) generate_declaration(decl ast.Decl) {
 	switch t := decl.(type) {
-	case *ast.Declaration:
+	case *ast.VarDecl:
 		if t.Init != nil {
 			v := Variable{Name: t.Name}
 			rhs := g.generate_value(t.Init)
@@ -158,7 +158,7 @@ func (g *TackyGenerator) generate_for_init_instructions(init ast.ForInit) {
 	case ast.FOR_INIT_NULL:
 		// do nothing
 	case ast.FOR_INIT_DECL:
-		g.generate_declaration(init.InitDecl)
+		g.generate_declaration(ast.Decl(&init.InitDecl))
 	case ast.FOR_INIT_EXPR:
 		g.generate_value(init.InitExpr)
 	default:

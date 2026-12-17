@@ -47,15 +47,18 @@ func (p *Parser) ParseBlockItems() []ast.BlockItem {
 func (p *Parser) ParseDecl() ast.Decl {
 	switch p.curr.Type {
 	case lex.INT:
-		return p.parse_simple_decl()
+		return p.parse_var_decl()
 	default:
 		return nil
 	}
 }
-func (p *Parser) parse_simple_decl() *ast.Declaration {
-	decl := ast.Declaration{}
+func (p *Parser) parse_var_decl() *ast.VarDecl {
+	decl := ast.VarDecl{}
 
 	// vtype := p.curr.Type
+	if !p.expect(lex.INT) {
+		return nil
+	}
 	p.adv()
 
 	if !p.expect(lex.IDENT) {

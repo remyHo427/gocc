@@ -273,11 +273,11 @@ func (p *Parser) parse_for_init() *ast.ForInit {
 		}
 	}
 
-	decl := p.ParseDecl()
+	decl := p.parse_var_decl()
 	if decl != nil {
 		return &ast.ForInit{
 			Type:     ast.FOR_INIT_DECL,
-			InitDecl: decl,
+			InitDecl: *decl,
 		}
 	}
 

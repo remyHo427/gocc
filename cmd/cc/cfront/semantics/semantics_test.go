@@ -63,7 +63,7 @@ func make_stmt(src string) string {
 					// type it over and over again
 					{
 						Type: ast.DECL,
-						Decl: &ast.Declaration{
+						Decl: &ast.VarDecl{
 							Name: "a",
 						},
 					},

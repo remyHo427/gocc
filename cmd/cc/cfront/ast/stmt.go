@@ -144,7 +144,7 @@ const (
 
 type ForInit struct {
 	Type     ForInitType
-	InitDecl Decl
+	InitDecl VarDecl
 	InitExpr Expr
 }
 
