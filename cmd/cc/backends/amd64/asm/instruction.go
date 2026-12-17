@@ -35,7 +35,7 @@ func (i *Move) Type() InsType {
 	return MOV
 }
 func (i *Move) String() string {
-	return node.Join(false, "move", i.Src, i.Dst)
+	return node.Join("move", i.Src, i.Dst)
 }
 
 type Unary struct {
@@ -47,7 +47,7 @@ func (i *Unary) Type() InsType {
 	return UNARY
 }
 func (i *Unary) String() string {
-	return node.Join(false, "unary", i.Operator, i.Value)
+	return node.Join("unary", i.Operator, i.Value)
 }
 
 type Binary struct {
@@ -60,7 +60,7 @@ func (i *Binary) Type() InsType {
 	return BINARY
 }
 func (i *Binary) String() string {
-	return node.Join(false, "binary", i.Operator, i.Src, i.Dst)
+	return node.Join("binary", i.Operator, i.Src, i.Dst)
 }
 
 type Comparison struct {
@@ -72,7 +72,7 @@ func (i *Comparison) Type() InsType {
 	return BINARY
 }
 func (i *Comparison) String() string {
-	return node.Join(false, "comparison", i.Value1, i.Value2)
+	return node.Join("comparison", i.Value1, i.Value2)
 }
 
 type IntDiv struct {
@@ -83,7 +83,7 @@ func (i *IntDiv) Type() InsType {
 	return IDIV
 }
 func (i *IntDiv) String() string {
-	return node.Join(false, "intdiv", i.Src)
+	return node.Join("intdiv", i.Src)
 }
 
 type Cdq struct{}
@@ -103,7 +103,7 @@ func (i *Jump) Type() InsType {
 	return JMP
 }
 func (i *Jump) String() string {
-	return node.Join(false, "jump", i.Name)
+	return node.Join("jump", i.Name)
 }
 
 type JumpCC struct {
@@ -115,7 +115,7 @@ func (i *JumpCC) Type() InsType {
 	return JMP_CC
 }
 func (i *JumpCC) String() string {
-	return node.Join(false, "jump_cc", i.Code, i.Name)
+	return node.Join("jump_cc", i.Code, i.Name)
 }
 
 type SetCC struct {
@@ -127,7 +127,7 @@ func (i *SetCC) Type() InsType {
 	return SET_CC
 }
 func (i *SetCC) String() string {
-	return node.Join(false, "set_cc", i.Code, i.Value)
+	return node.Join("set_cc", i.Code, i.Value)
 }
 
 type Label struct {
@@ -138,7 +138,7 @@ func (i *Label) Type() InsType {
 	return LABEL
 }
 func (i *Label) String() string {
-	return node.Join(false, "label", i.Name)
+	return node.Join("label", i.Name)
 }
 
 type AllocateStack struct {
@@ -149,7 +149,7 @@ func (i *AllocateStack) Type() InsType {
 	return ALLOCATE_STACK
 }
 func (i *AllocateStack) String() string {
-	return node.Join(false, "allocate_stack", i.Size)
+	return node.Join("allocate_stack", i.Size)
 }
 
 type Return struct{}

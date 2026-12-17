@@ -11,7 +11,7 @@ func TestDeclaration(t *testing.T) {
 		{
 			Name:   "declaration with no init",
 			Src:    "int a;",
-			Expect: "(declaration a.0 )",
+			Expect: "(declaration a.0)",
 		},
 		{
 			Name:   "declaration with integer init",
@@ -44,7 +44,7 @@ func TestStmt(t *testing.T) {
 		{
 			Name:   "if",
 			Src:    "if (a) a;",
-			Expect: "(if a.0 a.0 )",
+			Expect: "(if a.0 a.0)",
 		},
 		{
 			Name:   "if else",
@@ -64,7 +64,7 @@ func TestStmt(t *testing.T) {
 		{
 			Name:   "compound nested",
 			Src:    "{ a; int b; { a; b; } }",
-			Expect: "(a.0 (declaration b.1 ) (a.0 b.1))",
+			Expect: "(a.0 (declaration b.1) (a.0 b.1))",
 		},
 		{
 			Name:   "while",
@@ -116,7 +116,7 @@ func TestForStmt(t *testing.T) {
 		{
 			Name:   "decl without init expr",
 			Src:    "for (int b;b;b) b;",
-			Expect: "(for f.0 (declaration b.1 ) b.1 b.1 b.1)",
+			Expect: "(for f.0 (declaration b.1) b.1 b.1 b.1)",
 		},
 	}
 

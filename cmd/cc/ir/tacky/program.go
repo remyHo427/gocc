@@ -7,7 +7,7 @@ type Program struct {
 }
 
 func (n *Program) String() string {
-	return node.Join(false, "program", n.FuncDef)
+	return node.Join("program", n.FuncDef)
 }
 
 type Function struct {
@@ -16,5 +16,5 @@ type Function struct {
 }
 
 func (n *Function) String() string {
-	return node.Join(false, "function", n.Name, n.Ins)
+	return node.Join("function", n.Name, n.Ins)
 }

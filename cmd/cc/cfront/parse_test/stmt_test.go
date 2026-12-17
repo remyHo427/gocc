@@ -43,7 +43,7 @@ func TestIfStmt(t *testing.T) {
 		{
 			Name:   "only if",
 			Src:    "if (1) 1;",
-			Expect: "(if 1 1 )",
+			Expect: "(if 1 1)",
 		},
 		{
 			Name:   "if and else",
@@ -64,7 +64,7 @@ func TestCompoundStmt(t *testing.T) {
 		{
 			Name:   "compound stmt",
 			Src:    "{ int a; 1; }",
-			Expect: "((declaration a ) 1)",
+			Expect: "((declaration a) 1)",
 		},
 	}
 	check_stmt(t, tt)
@@ -130,7 +130,7 @@ func TestForStmt(t *testing.T) {
 		{
 			Name:   "decl init, no cond, no post",
 			Src:    "for (int a;;) ;",
-			Expect: "(for (declaration a ) (null) (null) (null))",
+			Expect: "(for (declaration a) (null) (null) (null))",
 		},
 		{
 			Name:   "expr init, no cond, no post",

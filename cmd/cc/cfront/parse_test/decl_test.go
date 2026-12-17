@@ -18,7 +18,7 @@ func TestDecl(t *testing.T) {
 		{
 			Name:   "declare int no init",
 			Src:    "int a;",
-			Expect: "(declaration a )",
+			Expect: "(declaration a)",
 		},
 		{
 			Name:   "declare int expr",

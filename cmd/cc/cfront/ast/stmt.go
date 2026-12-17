@@ -14,7 +14,7 @@ type ReturnStmt struct {
 }
 
 func (s *ReturnStmt) String() string {
-	return node.Join(true, "return", s.Expr)
+	return node.RecJoin("return", s.Expr)
 }
 
 type ExprStmt struct {
@@ -28,7 +28,7 @@ func (s *ExprStmt) String() string {
 type NullStmt struct{}
 
 func (s *NullStmt) String() string {
-	return node.Join(true, "null")
+	return node.RecJoin("null")
 }
 
 type IfStmt struct {
@@ -38,7 +38,11 @@ type IfStmt struct {
 }
 
 func (s *IfStmt) String() string {
-	return node.Join(true, "if", s.Condition, s.Then, s.Else)
+	if s.Else == nil {
+		return node.RecJoin("if", s.Condition, s.Then)
+	} else {
+		return node.RecJoin("if", s.Condition, s.Then, s.Else)
+	}
 }
 
 type CompoundStmt struct {
@@ -46,7 +50,7 @@ type CompoundStmt struct {
 }
 
 func (s *CompoundStmt) String() string {
-	return node.Join(true, s.Block.String())
+	return node.RecJoin(s.Block.String())
 }
 
 type BreakStmt struct {
@@ -55,9 +59,9 @@ type BreakStmt struct {
 
 func (s *BreakStmt) String() string {
 	if s.Label != "" {
-		return node.Join(true, "break", s.Label)
+		return node.RecJoin("break", s.Label)
 	} else {
-		return node.Join(true, "break")
+		return node.RecJoin("break")
 	}
 }
 
@@ -67,9 +71,9 @@ type ContinueStmt struct {
 
 func (s *ContinueStmt) String() string {
 	if s.Label != "" {
-		return node.Join(true, "continue", s.Label)
+		return node.RecJoin("continue", s.Label)
 	} else {
-		return node.Join(true, "continue")
+		return node.RecJoin("continue")
 	}
 }
 
@@ -81,9 +85,9 @@ type WhileStmt struct {
 
 func (s *WhileStmt) String() string {
 	if s.Label != "" {
-		return node.Join(true, "while", s.Label, s.Condition, s.Body)
+		return node.RecJoin("while", s.Label, s.Condition, s.Body)
 	} else {
-		return node.Join(true, "while", s.Condition, s.Body)
+		return node.RecJoin("while", s.Condition, s.Body)
 	}
 }
 
@@ -95,9 +99,9 @@ type DoWhileStmt struct {
 
 func (s *DoWhileStmt) String() string {
 	if s.Label != "" {
-		return node.Join(true, "do-while", s.Label, s.Body, s.Condition)
+		return node.RecJoin("do-while", s.Label, s.Body, s.Condition)
 	} else {
-		return node.Join(true, "do-while", s.Body, s.Condition)
+		return node.RecJoin("do-while", s.Body, s.Condition)
 	}
 }
 
@@ -124,9 +128,9 @@ func (s *ForStmt) String() string {
 	}
 
 	if s.Label != "" {
-		return node.Join(true, "for", s.Label, s.Init.String(), cond, post, s.Body)
+		return node.RecJoin("for", s.Label, s.Init.String(), cond, post, s.Body)
 	} else {
-		return node.Join(true, "for", s.Init.String(), cond, post, s.Body)
+		return node.RecJoin("for", s.Init.String(), cond, post, s.Body)
 	}
 }
 

@@ -12,5 +12,9 @@ type Declaration struct {
 }
 
 func (d *Declaration) String() string {
-	return node.Join(true, "declaration", d.Name, d.Init)
+	if d.Init == nil {
+		return node.RecJoin("declaration", d.Name)
+	} else {
+		return node.RecJoin("declaration", d.Name, d.Init)
+	}
 }
