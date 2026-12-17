@@ -8,7 +8,7 @@ import (
 	"cc260717/internal/unittest"
 )
 
-func TestDecl(t *testing.T) {
+func TestVarDecl(t *testing.T) {
 	tt := []unittest.NamedTestPair{
 		{
 			Name:   "declare int",
@@ -24,6 +24,37 @@ func TestDecl(t *testing.T) {
 			Name:   "declare int expr",
 			Src:    "int a = 1 + 1;",
 			Expect: "(declaration a (binary ADD 1 1))",
+		},
+	}
+
+	check_decl(t, tt)
+}
+func TestFuncDecl(t *testing.T) {
+	tt := []unittest.NamedTestPair{
+		{
+			Name:   "function declaration",
+			Src:    "int f(void);",
+			Expect: "(func-decl f ())",
+		},
+		{
+			Name:   "function declaration with one parameter",
+			Src:    "int f(int a);",
+			Expect: "(func-decl f (a))",
+		},
+		{
+			Name:   "function declaration with two parameters",
+			Src:    "int f(int a, int b);",
+			Expect: "(func-decl f (a b))",
+		},
+		{
+			Name:   "function declaration with three parameters",
+			Src:    "int f(int a, int b, int c);",
+			Expect: "(func-decl f (a b c))",
+		},
+		{
+			Name:   "function definition",
+			Src:    "int f(void) { 1; }",
+			Expect: "(func-def f () 1)",
 		},
 	}
 

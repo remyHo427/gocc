@@ -2,6 +2,7 @@ package ast
 
 import (
 	"cc260717/internal/node"
+	"fmt"
 	"strings"
 )
 
@@ -29,9 +30,10 @@ type FuncDecl struct {
 }
 
 func (d *FuncDecl) String() string {
+	params := fmt.Sprintf("(%s)", strings.Join(d.Params, " "))
 	if d.Body == nil {
-		return node.Join("func-decl", d.Name, strings.Join(d.Params, " "))
+		return node.RecJoin("func-decl", d.Name, params)
 	} else {
-		return node.Join("func-def", d.Name, strings.Join(d.Params, " "), d.Body)
+		return node.RecJoin("func-def", d.Name, params, d.Body)
 	}
 }
