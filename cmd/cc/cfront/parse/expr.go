@@ -164,9 +164,39 @@ func (p *Parser) parsePrefix() ast.Expr {
 			Value: p.curr.IntVal,
 		}
 	case lex.IDENT:
-		return &ast.VarExpr{
-			Name: p.curr.Literal,
+		id := p.curr.Literal
+		if p.next.Type != lex.LPAREN {
+			return &ast.VarExpr{
+				Name: id,
+			}
 		}
+		p.adv()
+		p.adv()
+
+		if p.is(lex.RPAREN) {
+			p.adv()
+			return &ast.FuncCallExpr{
+				Name: id,
+				Args: []ast.Expr{},
+			}
+
+		}
+
+		expr := ast.FuncCallExpr{
+			Name: id,
+		}
+		if args_list := p.parse_args_list(); args_list == nil {
+			return nil
+		} else {
+			expr.Args = args_list
+		}
+
+		if !p.expect(lex.RPAREN) {
+			return nil
+		}
+		p.adv()
+
+		return &expr
 	case lex.DEC, lex.SUB, lex.BCOMP, lex.NOT:
 		return p.parse_prefix_operator()
 	case lex.LPAREN:
@@ -192,6 +222,25 @@ func (p *Parser) parsePrefix() ast.Expr {
 		p.adv()
 		return nil
 	}
+}
+func (p *Parser) parse_args_list() []ast.Expr {
+	exprs := []ast.Expr{}
+
+	for {
+		if expr := p.ParseExpr(LOWEST); expr == nil {
+			return nil
+		} else {
+			exprs = append(exprs, expr)
+		}
+		p.adv()
+
+		if !p.is(lex.COMMA) {
+			break
+		}
+		p.adv()
+	}
+
+	return exprs
 }
 
 func (p *Parser) parse_prefix_operator() ast.Expr {

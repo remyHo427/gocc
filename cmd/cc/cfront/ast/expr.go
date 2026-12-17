@@ -72,6 +72,10 @@ type FuncCallExpr struct {
 }
 
 func (e *FuncCallExpr) String() string {
+	if len(e.Args) == 0 {
+		return node.RecJoin("func-call", e.Name)
+	}
+
 	args_str := []string{}
 
 	for _, a := range e.Args {
