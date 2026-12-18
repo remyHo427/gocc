@@ -1,8 +1,9 @@
 package ast
 
 import (
-	"cc260717/internal/node"
 	"strings"
+
+	"cc260717/internal/node"
 )
 
 type Program struct {

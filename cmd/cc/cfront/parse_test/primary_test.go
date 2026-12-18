@@ -28,12 +28,11 @@ func TestPrimary(t *testing.T) {
 			Src:    "a(1)",
 			Expect: "(func-call a 1)",
 		},
-		// failing
-		// {
-		// 	Name:   "func call with multiple arguments",
-		// 	Src:    "a(1,2)",
-		// 	Expect: "(func-call a 1 2)",
-		// },
+		{
+			Name:   "func call with multiple arguments",
+			Src:    "a(1,2,3)",
+			Expect: "(func-call a 1 2 3)",
+		},
 	}
 	check_expr(t, tt)
 }

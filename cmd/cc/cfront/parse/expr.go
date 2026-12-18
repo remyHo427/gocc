@@ -1,10 +1,11 @@
 package parse
 
 import (
+	"fmt"
+
 	"cc260717/cmd/cc/cfront/ast"
 	"cc260717/cmd/cc/cfront/lex"
 	"cc260717/cmd/cc/util"
-	"fmt"
 )
 
 type Prec uint
@@ -81,32 +82,16 @@ func (p *Parser) ParseExpr(currPrec Prec) ast.Expr {
 		switch p.peek() {
 		case lex.ADD, lex.SUB, lex.MUL, lex.DIV, lex.MOD, lex.RSHIFT,
 			lex.LSHIFT, lex.LT, lex.GT, lex.LEQ, lex.GEQ, lex.EQ,
-			lex.NEQ, lex.BAND, lex.BXOR, lex.BOR, lex.AND, lex.OR,
-			lex.DOT:
-			if expr := p.parseInfixOperator(left); expr == nil {
-				return nil
-			} else {
-				left = expr
-			}
-		case lex.ASSIGN:
-			p.adv()
-			if right := p.ParseExpr(p.prec()); right == nil {
-				return nil
-			} else {
-				left = &ast.AssignmentExpr{
-					Left:  left,
-					Right: right,
-				}
-			}
+			lex.NEQ, lex.BAND, lex.BXOR, lex.BOR, lex.AND, lex.OR, lex.DOT:
+			left = p.parseInfixOperator(left)
+		case lex.MOD_ASSIGN, lex.LS_ASSIGN, lex.RS_ASSIGN, lex.BO_ASSIGN,
+			lex.BA_ASSIGN, lex.XO_ASSIGN, lex.DIV_ASSIGN, lex.ADD_ASSIGN,
+			lex.SUB_ASSIGN, lex.MUL_ASSIGN, lex.ASSIGN:
+			left = p.parseAssign(left)
 		case lex.QMARK:
-			p.adv()
-			if expr := p.parseTernaryOperator(left); expr == nil {
-				return nil
-			} else {
-				left = expr
-			}
-		default:
-			util.Exit_with_printf("illegal state\n")
+			left = p.parseTernaryOperator(left)
+		case lex.LPAREN:
+			left = p.parseFunctionCall(left)
 		}
 	}
 
@@ -131,10 +116,31 @@ func (p *Parser) parseInfixOperator(left ast.Expr) *ast.BinaryExpr {
 	return expr
 }
 
+func (p *Parser) parseAssign(left ast.Expr) *ast.AssignmentExpr {
+	expr := ast.AssignmentExpr{
+		Left: left,
+	}
+
+	// for now, enforce that assignment expr can only use =
+	if ttype := p.peek(); ttype != lex.ASSIGN {
+		util.Exit_with_println("assignment with operator other than = is WIP!")
+	}
+	p.adv()
+
+	if right := p.ParseExpr(p.prec()); right == nil {
+		return nil
+	} else {
+		expr.Right = right
+	}
+
+	return &expr
+}
+
 func (p *Parser) parseTernaryOperator(left ast.Expr) *ast.TernaryExpr {
 	expr := &ast.TernaryExpr{
 		Condition: left,
 	}
+	p.adv()
 
 	if Then := p.ParseExpr(LOWEST); Then == nil {
 		return nil
@@ -157,46 +163,47 @@ func (p *Parser) parseTernaryOperator(left ast.Expr) *ast.TernaryExpr {
 	return expr
 }
 
+func (p *Parser) parseFunctionCall(left ast.Expr) *ast.FuncCallExpr {
+	expr := ast.FuncCallExpr{}
+
+	// for now, enforce that left must be a variable
+	if left, ok := left.(*ast.VarExpr); !ok {
+		return nil
+	} else {
+		expr.Name = left.Name
+	}
+	p.adv()
+
+	args := []ast.Expr{}
+	for !p.is(lex.RPAREN) && !p.is(lex.EOF) {
+		if arg := p.ParseExpr(LOWEST); arg == nil {
+			return nil
+		} else {
+			args = append(args, arg)
+		}
+
+		if !p.is(lex.COMMA) {
+			p.adv()
+			break
+		} else {
+			p.adv()
+		}
+	}
+	expr.Args = args
+
+	if !p.expect(lex.RPAREN) {
+		return nil
+	}
+
+	return &expr
+}
+
 func (p *Parser) parsePrefix() ast.Expr {
 	switch ttype := p.peek(); ttype {
 	case lex.INT_CONST:
-		return &ast.ConstantExpr{
-			Value: p.curr.IntVal,
-		}
+		return &ast.ConstantExpr{Value: p.curr.IntVal}
 	case lex.IDENT:
-		id := p.curr.Literal
-		if p.next.Type != lex.LPAREN {
-			return &ast.VarExpr{
-				Name: id,
-			}
-		}
-		p.adv()
-		p.adv()
-
-		if p.is(lex.RPAREN) {
-			p.adv()
-			return &ast.FuncCallExpr{
-				Name: id,
-				Args: []ast.Expr{},
-			}
-
-		}
-
-		expr := ast.FuncCallExpr{
-			Name: id,
-		}
-		if args_list := p.parse_args_list(); args_list == nil {
-			return nil
-		} else {
-			expr.Args = args_list
-		}
-
-		if !p.expect(lex.RPAREN) {
-			return nil
-		}
-		p.adv()
-
-		return &expr
+		return &ast.VarExpr{Name: p.curr.Literal}
 	case lex.DEC, lex.SUB, lex.BCOMP, lex.NOT:
 		return p.parse_prefix_operator()
 	case lex.LPAREN:
@@ -222,25 +229,6 @@ func (p *Parser) parsePrefix() ast.Expr {
 		p.adv()
 		return nil
 	}
-}
-func (p *Parser) parse_args_list() []ast.Expr {
-	exprs := []ast.Expr{}
-
-	for {
-		if expr := p.ParseExpr(LOWEST); expr == nil {
-			return nil
-		} else {
-			exprs = append(exprs, expr)
-		}
-		p.adv()
-
-		if !p.is(lex.COMMA) {
-			break
-		}
-		p.adv()
-	}
-
-	return exprs
 }
 
 func (p *Parser) parse_prefix_operator() ast.Expr {
