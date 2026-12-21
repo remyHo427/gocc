@@ -1,9 +1,12 @@
 package semantics
 
 import (
+	"fmt"
+	"os"
 	"strconv"
 
 	"cc260717/cmd/cc/cfront/ast"
+	"cc260717/internal/error_handler"
 )
 
 type Store map[string]Symbol
@@ -15,15 +18,33 @@ type Symbol struct {
 type Checker struct {
 	count    int
 	lblCount int
+	error_handler.BaseErrorHandler
 }
 
 func New() Checker {
-	return Checker{}
+	return Checker{
+		BaseErrorHandler: *error_handler.New(),
+	}
 }
 
 func (c *Checker) Check(tree ast.Program) ast.Program {
 	p := c.resolve(tree)
+	if errors, has := c.GetErrors(); has {
+		for _, err := range errors {
+			fmt.Fprintln(os.Stderr, err.Error())
+		}
+		os.Exit(1)
+		return ast.Program{}
+	}
+
 	p = c.label_loops(p)
+	if errors, has := c.GetErrors(); has {
+		for _, err := range errors {
+			fmt.Fprintln(os.Stderr, err.Error())
+		}
+		os.Exit(1)
+		return ast.Program{}
+	}
 
 	return p
 }
@@ -38,6 +59,13 @@ func (c *Checker) make_label(s string) string {
 	c.lblCount++
 	return ns
 }
+func (c *Checker) error(kind SemanticErrorKind, msg string) {
+	c.AddError(&SemanticError{
+		Kind:    kind,
+		Message: msg,
+	})
+}
+
 func (s Store) copy() Store {
 	ns := Store{}
 

@@ -1,9 +1,11 @@
 package lex
 
 import (
+	"fmt"
 	"strconv"
 	"unicode"
 
+	"cc260717/internal/error_handler"
 	"cc260717/internal/lexer"
 )
 
@@ -14,20 +16,21 @@ type Lexer struct {
 	file string
 	col  int
 	line int
-	err  []LexerError
 	lexer.BaseLexer
+	error_handler.BaseErrorHandler
 }
 
 func New(filename string, src string) *Lexer {
 	return &Lexer{
-		file:      filename,
-		col:       0,
-		line:      1,
-		BaseLexer: lexer.New(src),
+		file:             filename,
+		col:              0,
+		line:             1,
+		BaseLexer:        lexer.New(src),
+		BaseErrorHandler: *error_handler.New(),
 	}
 }
 
-func (l *Lexer) LexAll() ([]Token, []LexerError) {
+func (l *Lexer) LexAll() []Token {
 	toks := []Token{}
 
 	for {
@@ -41,7 +44,7 @@ func (l *Lexer) LexAll() ([]Token, []LexerError) {
 		}
 	}
 
-	return toks, l.err
+	return toks
 }
 func (l *Lexer) Lex() Token {
 	for !l.IsEnd() {
@@ -143,7 +146,7 @@ func (l *Lexer) Lex() Token {
 			l.match("", ASSIGN, &ttype)
 			return l.tok(ttype)
 		default:
-			l.error(ErrInvalidCharacter)
+			l.error(ERR_INVALID_CHARACTER, fmt.Sprintf("'%c'", c))
 			l.adv()
 			return ERRTOK
 		}
@@ -194,7 +197,7 @@ func (l *Lexer) num() Token {
 	s := string(l.Src[start:end])
 	n, err := strconv.ParseInt(s, 10, 64)
 	if err != nil {
-		l.error(ErrInvalidIntLiteral)
+		l.error(ERR_INVALID_INT_LITERAL, err.Error())
 		return ERRTOK
 	}
 
@@ -207,14 +210,13 @@ func (l *Lexer) num() Token {
 		Literal: s,
 	}
 }
-func (l *Lexer) error(e error) {
-	lex_err := LexerError{
-		File:  l.file,
-		Line:  l.line,
-		Col:   l.col,
-		Error: e,
-	}
-	l.err = append(l.err, lex_err)
+func (l *Lexer) error(kind LexerErrorKind, msg string) {
+	l.AddError(&LexerError{
+		File:    l.file,
+		Line:    l.line,
+		Col:     l.col,
+		Message: fmt.Sprintf("%s %s", kind, msg),
+	})
 }
 
 func (l *Lexer) match(s string, ttype Toktype, curr *Toktype) {

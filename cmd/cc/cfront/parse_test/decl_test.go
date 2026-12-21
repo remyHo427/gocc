@@ -1,6 +1,8 @@
 package parsetest
 
 import (
+	"fmt"
+	"os"
 	"testing"
 
 	"cc260717/cmd/cc/cfront/lex"
@@ -66,7 +68,14 @@ func check_decl(t *testing.T, tt []unittest.NamedTestPair) {
 }
 func make_ast(src string) string {
 	l := lex.New("", src)
-	toks, _ := l.LexAll()
+	toks := l.LexAll()
+	if errors, has := l.GetErrors(); has {
+		for _, err := range errors {
+			fmt.Fprintln(os.Stderr, err)
+		}
+		os.Exit(1)
+		return ""
+	}
 
 	return parse.New(toks).ParseDecl().String()
 }

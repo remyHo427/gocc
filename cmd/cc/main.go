@@ -137,12 +137,11 @@ func compile_file(flags CmdFlags, file string) {
 
 func compile(filename string, src string) string {
 	l := lex.New(filename, src)
-	toks, err := l.LexAll()
+	toks := l.LexAll()
 
-	if len(err) != 0 {
-		for _, e := range err {
-			fmt.Fprintf(os.Stderr, "%s:%d %s\n",
-				e.File, e.Line, e.Error.Error())
+	if errors, has := l.GetErrors(); has {
+		for _, e := range errors {
+			fmt.Fprintln(os.Stderr, e.Error())
 		}
 		os.Exit(1)
 		return ""
@@ -150,10 +149,9 @@ func compile(filename string, src string) string {
 
 	p := parse.New(toks)
 	ast := p.Parse()
-	if len(p.Err) != 0 {
-		for _, e := range p.Err {
-			fmt.Fprintf(os.Stderr, "%s:%d %s\n",
-				e.File, e.Line, e.Error.Error())
+	if errors, has := p.GetErrors(); has {
+		for _, e := range errors {
+			fmt.Fprintln(os.Stderr, e.Error())
 		}
 		os.Exit(1)
 		return ""

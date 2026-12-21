@@ -1,6 +1,8 @@
 package semantics
 
 import (
+	"fmt"
+	"os"
 	"strings"
 	"testing"
 
@@ -19,7 +21,15 @@ func check_stmt(t *testing.T, tt []unittest.NamedTestPair) {
 
 func make_decl(src string) string {
 	l := lex.New("", src)
-	toks, _ := l.LexAll()
+	toks := l.LexAll()
+	if errors, has := l.GetErrors(); has {
+		for _, err := range errors {
+			fmt.Fprintln(os.Stderr, err)
+		}
+		os.Exit(1)
+		return ""
+	}
+
 	p := parse.New(toks)
 	c := New()
 
@@ -49,7 +59,15 @@ func make_decl(src string) string {
 }
 func make_stmt(src string) string {
 	l := lex.New("", src)
-	toks, _ := l.LexAll()
+	toks := l.LexAll()
+	if errors, has := l.GetErrors(); has {
+		for _, err := range errors {
+			fmt.Fprintln(os.Stderr, err)
+		}
+		os.Exit(1)
+		return ""
+	}
+
 	p := parse.New(toks)
 	c := New()
 

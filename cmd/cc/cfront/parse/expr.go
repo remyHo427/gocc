@@ -219,13 +219,8 @@ func (p *Parser) parsePrefix() ast.Expr {
 		}
 	default:
 		tok := p.curr
-		e := ParserError{
-			File: tok.File,
-			Line: tok.Line,
-			Error: fmt.Errorf("expect primary expression, got %s",
-				tok.Type.String()),
-		}
-		p.Err = append(p.Err, e)
+		p.error(tok, ERR_EXPECT_PRIMARY_EXPR, fmt.Sprintf("got %s",
+			tok.Type.String()))
 		p.adv()
 		return nil
 	}

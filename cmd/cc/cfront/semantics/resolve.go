@@ -60,7 +60,7 @@ func (c *Checker) resolve_decl(decl ast.Decl, s Store) ast.Decl {
 
 func (c *Checker) resolve_var_decl(decl ast.VarDecl, s Store) *ast.VarDecl {
 	if sym, ok := s[decl.Name]; ok && sym.fromCurrentBlock {
-		util.Exit_with_printf("variable %s is already declared!\n", decl.Name)
+		c.error(ERR_VARIABLE_REDECLARED, decl.Name)
 		return nil
 	}
 
@@ -82,7 +82,7 @@ func (c *Checker) resolve_var_decl(decl ast.VarDecl, s Store) *ast.VarDecl {
 
 func (c *Checker) resolve_func_decl(decl ast.FuncDecl, s Store) *ast.FuncDecl {
 	if sym, ok := s[decl.Name]; ok && sym.fromCurrentBlock && !sym.hasLinkage {
-		util.Exit_with_printf("function %s is already declared!\n", decl.Name)
+		c.error(ERR_FUNC_REDECLARED, decl.Name)
 		return nil
 	}
 
@@ -112,8 +112,7 @@ func (c *Checker) resolve_func_decl(decl ast.FuncDecl, s Store) *ast.FuncDecl {
 
 func (c *Checker) resolve_param(param string, s Store) string {
 	if sym, ok := s[param]; ok && sym.fromCurrentBlock {
-		util.Exit_with_printf("function parameter %s is already declared!\n",
-			param)
+		c.error(ERR_FUNC_PARAM_REDECLARED, param)
 	}
 
 	unique_name := c.make_temporary(param)
@@ -219,7 +218,7 @@ func (c *Checker) resolve_expr(expr ast.Expr, s Store) ast.Expr {
 		return &ast.ConstantExpr{Value: t.Value}
 	case *ast.AssignmentExpr:
 		if _, ok := t.Left.(*ast.VarExpr); !ok {
-			util.Exit_with_printf("Invalid lvalue!, got %v (%T)\n", t, t)
+			c.error(ERR_INVALID_LVALUE, "")
 			return nil
 		} else {
 			return &ast.AssignmentExpr{
@@ -229,8 +228,7 @@ func (c *Checker) resolve_expr(expr ast.Expr, s Store) ast.Expr {
 		}
 	case *ast.VarExpr:
 		if sym, ok := s[t.Name]; !ok {
-			util.Exit_with_printf("Undeclared variable! got %v (%T)\n",
-				t.Name, t.Name)
+			c.error(ERR_UNDECLARED_VARIABLE, t.Name)
 			return nil
 		} else {
 			return &ast.VarExpr{Name: sym.name}
@@ -254,8 +252,7 @@ func (c *Checker) resolve_expr(expr ast.Expr, s Store) ast.Expr {
 		}
 	case *ast.FuncCallExpr:
 		if sym, ok := s[t.Name]; !ok {
-			util.Exit_with_printf("Undeclared function! got %v (%T)\n",
-				t.Name, t.Name)
+			c.error(ERR_UNDECLARED_FUNCTION, t.Name)
 			return nil
 		} else {
 			newArgs := []ast.Expr{}

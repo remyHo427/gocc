@@ -1,28 +1,26 @@
 package parse
 
 import (
+	"fmt"
+
 	"cc260717/cmd/cc/cfront/ast"
 	"cc260717/cmd/cc/cfront/lex"
-	"cc260717/cmd/cc/util"
-	"fmt"
-	"os"
+	"cc260717/internal/error_handler"
 )
 
-type ParserError struct {
-	File  string
-	Line  int
-	Error error
-}
 type Parser struct {
 	curr lex.Token
 	next lex.Token
 	tp   int
 	toks []lex.Token
-	Err  []ParserError
+	error_handler.BaseErrorHandler
 }
 
 func New(toks []lex.Token) *Parser {
-	p := &Parser{toks: toks}
+	p := &Parser{
+		toks:             toks,
+		BaseErrorHandler: *error_handler.New(),
+	}
 
 	p.adv()
 	p.adv()
@@ -35,13 +33,12 @@ func (p *Parser) Parse() ast.Program {
 
 	func_def := p.parse_function_definition()
 	if func_def == nil {
-		return program
+		return ast.Program{}
 	}
 	program.FuncDef = *func_def
 
 	if !p.expect(lex.EOF) {
-		util.Exit_with_println("failed to parse program")
-		os.Exit(1)
+		return ast.Program{}
 	}
 
 	return program
@@ -120,14 +117,18 @@ func (p *Parser) pop() lex.Token {
 }
 func (p *Parser) expect(ttype lex.Toktype) bool {
 	if tok := p.curr; tok.Type != ttype {
-		e := ParserError{
-			File: tok.File,
-			Line: tok.Line,
-			Error: fmt.Errorf("%s \"%s\"",
-				ERR_UNEXPECTED_TOKEN, tok.Type.String()),
-		}
-		p.Err = append(p.Err, e)
+		p.error(p.curr, ERR_UNEXPECTED_TOKEN, fmt.Sprintf("expect %s got %s",
+			ttype.String(), p.curr.Type.String()))
 		return false
+	} else {
+		return true
 	}
-	return true
+}
+func (p *Parser) error(tok lex.Token, kind ParserErrorKind, msg string) {
+	p.AddError(&ParserError{
+		File:    tok.File,
+		Line:    tok.Line,
+		Col:     tok.Col,
+		Message: fmt.Sprintf("%s %s", kind, msg),
+	})
 }

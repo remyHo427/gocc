@@ -68,14 +68,14 @@ func (c *Checker) label_stmt(stmt ast.Stmt, currentLabel string) ast.Stmt {
 		}
 	case *ast.BreakStmt:
 		if currentLabel == "" {
-			util.Exit_with_println("break statement outside of loop")
+			c.error(ERR_BREAK_OUTSIDE_LOOP, "")
 			return nil
 		} else {
 			return c.annotate_stmt(t, currentLabel)
 		}
 	case *ast.ContinueStmt:
 		if currentLabel == "" {
-			util.Exit_with_println("continue statement outside of loop")
+			c.error(ERR_CONTINUE_OUTSIDE_LOOP, "")
 			return nil
 		} else {
 			return c.annotate_stmt(t, currentLabel)

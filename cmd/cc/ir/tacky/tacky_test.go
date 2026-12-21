@@ -1,6 +1,8 @@
 package tacky
 
 import (
+	"fmt"
+	"os"
 	"testing"
 
 	"cc260717/cmd/cc/cfront/ast"
@@ -305,7 +307,13 @@ func Check(t *testing.T, tt []unittest.NamedTestObj) {
 }
 func make_tacky(src string) []string {
 	l := lex.New("", src)
-	toks, _ := l.LexAll()
+	toks := l.LexAll()
+
+	if errors, has := l.GetErrors(); has {
+		for _, err := range errors {
+			fmt.Fprintln(os.Stderr, err.Error())
+		}
+	}
 
 	p := parse.New(toks)
 	checker := semantics.New()
