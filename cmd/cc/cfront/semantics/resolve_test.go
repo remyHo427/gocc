@@ -122,3 +122,16 @@ func TestForStmt(t *testing.T) {
 
 	check_stmt(t, tt)
 }
+
+// failing
+// func TestFuncDecl(t *testing.T) {
+// 	tt := []unittest.NamedTestPair{
+// 		{
+// 			Name:   "declaration",
+// 			Src:    "int f(void);",
+// 			Expect: "(func-decl f ())",
+// 		},
+// 	}
+
+// 	check_stmt(t, tt)
+// }

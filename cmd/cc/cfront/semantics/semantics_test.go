@@ -27,7 +27,7 @@ func make_decl(src string) string {
 	program := ast.Program{
 		FuncDef: ast.FunctionDefinition{
 			Name: "main",
-			Block: ast.Block{
+			Block: &ast.Block{
 				BlockItems: []ast.BlockItem{
 					{
 						Type: ast.DECL,
@@ -57,7 +57,7 @@ func make_stmt(src string) string {
 	program := ast.Program{
 		FuncDef: ast.FunctionDefinition{
 			Name: "main",
-			Block: ast.Block{
+			Block: &ast.Block{
 				BlockItems: []ast.BlockItem{
 					// make a fake declaration so I don't have to
 					// type it over and over again

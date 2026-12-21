@@ -72,31 +72,31 @@ func (p *Parser) parse_function_definition() *ast.FunctionDefinition {
 	}
 	p.adv()
 
-	block := p.ParseBlock()
-	if block == nil {
+	block, ok := p.ParseBlock()
+	if !ok {
 		return nil
 	}
 
 	return &ast.FunctionDefinition{
 		Name:  id,
-		Block: *block,
+		Block: block,
 	}
 }
-func (p *Parser) ParseBlock() *ast.Block {
+func (p *Parser) ParseBlock() (*ast.Block, bool) {
+	var block ast.Block
+
 	if !p.expect(lex.LBRACE) {
-		return nil
+		return nil, false
 	}
 	p.adv()
 
-	block_items := p.ParseBlockItems()
+	block.BlockItems = p.ParseBlockItems()
 	if !p.expect(lex.RBRACE) {
-		return nil
+		return nil, false
 	}
 	p.adv()
 
-	return &ast.Block{
-		BlockItems: block_items,
-	}
+	return &block, true
 }
 
 func (p *Parser) peek() lex.Toktype {

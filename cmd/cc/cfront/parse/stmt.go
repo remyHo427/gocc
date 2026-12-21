@@ -120,7 +120,7 @@ func (p *Parser) parse_if_stmt() *ast.IfStmt {
 }
 
 func (p *Parser) parse_compound_stmt() *ast.CompoundStmt {
-	if block := p.ParseBlock(); block == nil {
+	if block, ok := p.ParseBlock(); !ok {
 		return nil
 	} else {
 		return &ast.CompoundStmt{

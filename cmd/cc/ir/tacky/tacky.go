@@ -27,7 +27,7 @@ func (g *TackyGenerator) Generate(tree ast.Program) Program {
 
 func (g *TackyGenerator) generate_function(tree ast.FunctionDefinition) Function {
 	g.clear()
-	g.generate_block(tree.Block)
+	g.generate_block(*tree.Block)
 	return Function{Name: tree.Name, Ins: g.ins}
 }
 

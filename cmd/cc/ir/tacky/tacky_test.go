@@ -313,7 +313,7 @@ func make_tacky(src string) []string {
 	program := ast.Program{
 		FuncDef: ast.FunctionDefinition{
 			Name: "main",
-			Block: ast.Block{
+			Block: &ast.Block{
 				BlockItems: []ast.BlockItem{*p.ParseBlockItem()},
 			},
 		},

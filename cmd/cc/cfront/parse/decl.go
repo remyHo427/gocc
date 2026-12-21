@@ -83,7 +83,7 @@ func (p *Parser) parse_func_decl(id string) *ast.FuncDecl {
 		}
 	}
 
-	if block := p.ParseBlock(); block == nil {
+	if block, ok := p.ParseBlock(); !ok {
 		return nil
 	} else {
 		return &ast.FuncDecl{

@@ -10,6 +10,7 @@ type Store map[string]Symbol
 type Symbol struct {
 	name             string
 	fromCurrentBlock bool
+	hasLinkage       bool
 }
 type Checker struct {
 	count    int

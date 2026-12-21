@@ -11,7 +11,7 @@ func (c *Checker) label_loops(program ast.Program) ast.Program {
 	return ast.Program{
 		FuncDef: ast.FunctionDefinition{
 			Name: program.FuncDef.Name,
-			Block: ast.Block{
+			Block: &ast.Block{
 				BlockItems: c.label_blocks(
 					program.FuncDef.Block.BlockItems,
 					currentLabel,

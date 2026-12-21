@@ -9,16 +9,15 @@ func (c *Checker) resolve(program ast.Program) ast.Program {
 	store := map[string]Symbol{}
 	return ast.Program{
 		FuncDef: ast.FunctionDefinition{
-			Name: program.FuncDef.Name,
-			Block: ast.Block{
-				BlockItems: c.resolve_blocks(
-					program.FuncDef.Block.BlockItems,
-					store,
-				),
-			},
+			Name:  program.FuncDef.Name,
+			Block: c.resolve_block(*program.FuncDef.Block, store),
 		},
 	}
 }
+func (c *Checker) resolve_block(block ast.Block, s Store) *ast.Block {
+	return &ast.Block{BlockItems: c.resolve_blocks(block.BlockItems, s)}
+}
+
 func (c *Checker) resolve_blocks(blocks []ast.BlockItem, s Store) []ast.BlockItem {
 	result := []ast.BlockItem{}
 
@@ -51,6 +50,8 @@ func (c *Checker) resolve_decl(decl ast.Decl, s Store) ast.Decl {
 	switch t := decl.(type) {
 	case *ast.VarDecl:
 		return c.resolve_var_decl(*t, s)
+	case *ast.FuncDecl:
+		return c.resolve_func_decl(*t, s)
 	default:
 		util.Exit_with_printf("unknown decl %v (%T)", t, t)
 		return nil
@@ -58,8 +59,7 @@ func (c *Checker) resolve_decl(decl ast.Decl, s Store) ast.Decl {
 }
 
 func (c *Checker) resolve_var_decl(decl ast.VarDecl, s Store) *ast.VarDecl {
-	sym, ok := s[decl.Name]
-	if ok && sym.fromCurrentBlock {
+	if sym, ok := s[decl.Name]; ok && sym.fromCurrentBlock {
 		util.Exit_with_printf("variable %s is already declared!\n", decl.Name)
 		return nil
 	}
@@ -78,6 +78,51 @@ func (c *Checker) resolve_var_decl(decl ast.VarDecl, s Store) *ast.VarDecl {
 	result.Init = c.resolve_expr(decl.Init, s)
 
 	return &result
+}
+
+func (c *Checker) resolve_func_decl(decl ast.FuncDecl, s Store) *ast.FuncDecl {
+	if sym, ok := s[decl.Name]; ok && sym.fromCurrentBlock && !sym.hasLinkage {
+		util.Exit_with_printf("function %s is already declared!\n", decl.Name)
+		return nil
+	}
+
+	s[decl.Name] = Symbol{
+		name:             decl.Name,
+		fromCurrentBlock: true,
+		hasLinkage:       true,
+	}
+
+	inner := s.copy()
+	new_params := []string{}
+	for _, param := range decl.Params {
+		new_params = append(new_params, c.resolve_param(param, inner))
+	}
+
+	var new_body *ast.Block
+	if decl.Body != nil {
+		new_body = c.resolve_block(*decl.Body, s)
+	}
+
+	return &ast.FuncDecl{
+		Name:   decl.Name,
+		Params: new_params,
+		Body:   new_body,
+	}
+}
+
+func (c *Checker) resolve_param(param string, s Store) string {
+	if sym, ok := s[param]; ok && sym.fromCurrentBlock {
+		util.Exit_with_printf("function parameter %s is already declared!\n",
+			param)
+	}
+
+	unique_name := c.make_temporary(param)
+	s[unique_name] = Symbol{
+		name:             unique_name,
+		fromCurrentBlock: true,
+	}
+
+	return unique_name
 }
 
 func (c *Checker) resolve_stmt(stmt ast.Stmt, s Store) ast.Stmt {
@@ -183,8 +228,7 @@ func (c *Checker) resolve_expr(expr ast.Expr, s Store) ast.Expr {
 			}
 		}
 	case *ast.VarExpr:
-		sym, ok := s[t.Name]
-		if !ok {
+		if sym, ok := s[t.Name]; !ok {
 			util.Exit_with_printf("Undeclared variable! got %v (%T)\n",
 				t.Name, t.Name)
 			return nil
@@ -207,6 +251,21 @@ func (c *Checker) resolve_expr(expr ast.Expr, s Store) ast.Expr {
 			Condition: c.resolve_expr(t.Condition, s),
 			Then:      c.resolve_expr(t.Then, s),
 			Else:      c.resolve_expr(t.Else, s),
+		}
+	case *ast.FuncCallExpr:
+		if sym, ok := s[t.Name]; !ok {
+			util.Exit_with_printf("Undeclared function! got %v (%T)\n",
+				t.Name, t.Name)
+			return nil
+		} else {
+			newArgs := []ast.Expr{}
+			for _, arg := range t.Args {
+				newArgs = append(newArgs, c.resolve_expr(arg, s))
+			}
+			return &ast.FuncCallExpr{
+				Name: sym.name,
+				Args: newArgs,
+			}
 		}
 	case nil:
 		// do nothing

@@ -16,7 +16,7 @@ func (n *Program) String() string {
 
 type FunctionDefinition struct {
 	Name  string
-	Block Block
+	Block *Block
 }
 
 func (n *FunctionDefinition) String() string {
