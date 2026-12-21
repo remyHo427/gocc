@@ -75,14 +75,15 @@ func ToAsmInstructions(src tacky.Instruction) []asm.Instruction {
 		return nil
 	}
 }
-func ToAsmUnaryInstruction(src tacky.Unary) []asm.Instruction {
-	var op_map = util.MakeOpmap(map[tacky.UnaryOpType]asm.UnaryOpType{
-		tacky.NEGATE:     asm.NEG,
-		tacky.COMPLEMENT: asm.NOT,
-		tacky.NOT:        asm.LOGICAL_NOT,
-	})
 
-	switch op := op_map(src.Operator); op {
+var unary_op_map = map[tacky.UnaryOpType]asm.UnaryOpType{
+	tacky.NEGATE:     asm.NEG,
+	tacky.COMPLEMENT: asm.NOT,
+	tacky.NOT:        asm.LOGICAL_NOT,
+}
+
+func ToAsmUnaryInstruction(src tacky.Unary) []asm.Instruction {
+	switch op := unary_op_map[src.Operator]; op {
 	case asm.NEG, asm.NOT:
 		Dst := ToAsmOperand(src.Dst)
 		return []asm.Instruction{

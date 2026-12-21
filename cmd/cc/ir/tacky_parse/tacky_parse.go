@@ -101,29 +101,35 @@ func (p *Parser) parse_unary() *tacky.Unary {
 
 	return &tacky.Unary{Operator: operator, Src: src1, Dst: src2}
 }
-func (p *Parser) parse_binary() *tacky.Binary {
-	var op_map = util.MakeOpmap(map[Toktype]tacky.BinaryOpType{
-		ADD:    tacky.ADD,
-		SUB:    tacky.SUB,
-		MUL:    tacky.MUL,
-		DIV:    tacky.DIV,
-		MOD:    tacky.REM,
-		BOR:    tacky.BOR,
-		BAND:   tacky.BAND,
-		BXOR:   tacky.BXOR,
-		LSHIFT: tacky.LSHIFT,
-		RSHIFT: tacky.RSHIFT,
-		LT:     tacky.LT,
-		GT:     tacky.GT,
-		LEQ:    tacky.LEQ,
-		GEQ:    tacky.GEQ,
-		EQ:     tacky.EQ,
-		NEQ:    tacky.NEQ,
-		AND:    tacky.AND,
-		OR:     tacky.OR,
-	})
 
-	operator := op_map(p.peek())
+var binary_op_map = map[Toktype]tacky.BinaryOpType{
+	ADD:    tacky.ADD,
+	SUB:    tacky.SUB,
+	MUL:    tacky.MUL,
+	DIV:    tacky.DIV,
+	MOD:    tacky.REM,
+	BOR:    tacky.BOR,
+	BAND:   tacky.BAND,
+	BXOR:   tacky.BXOR,
+	LSHIFT: tacky.LSHIFT,
+	RSHIFT: tacky.RSHIFT,
+	LT:     tacky.LT,
+	GT:     tacky.GT,
+	LEQ:    tacky.LEQ,
+	GEQ:    tacky.GEQ,
+	EQ:     tacky.EQ,
+	NEQ:    tacky.NEQ,
+	AND:    tacky.AND,
+	OR:     tacky.OR,
+}
+
+func (p *Parser) parse_binary() *tacky.Binary {
+	ttype := p.peek()
+	operator, ok := binary_op_map[ttype]
+	if !ok {
+		util.Exit_with_printf("unknown binary operator %v (%T)\n", ttype, ttype)
+		return nil
+	}
 	p.adv()
 
 	src1 := p.parse_value()

@@ -209,44 +209,52 @@ func (g *TackyGenerator) generate_ternary_expr_value(expr ast.TernaryExpr) Value
 
 	return result
 }
-func (g *TackyGenerator) generate_unary_expr_value(expr ast.UnaryExpr) Value {
-	op_map := util.MakeOpmap(map[lex.Toktype]UnaryOpType{
-		lex.BCOMP: COMPLEMENT,
-		lex.SUB:   NEGATE,
-		lex.NOT:   NOT,
-	})
 
+var unary_op_map = map[lex.Toktype]UnaryOpType{
+	lex.BCOMP: COMPLEMENT,
+	lex.SUB:   NEGATE,
+	lex.NOT:   NOT,
+}
+
+func (g *TackyGenerator) generate_unary_expr_value(expr ast.UnaryExpr) Value {
 	src := g.generate_value(expr.Expr)
 	dst_name := g.new_tmp()
 	dst := &Variable{dst_name}
-	op := op_map(expr.Operator)
+
+	op, ok := unary_op_map[expr.Operator]
+	if !ok {
+		util.Exit_with_printf("unknown unary operator %v (%T)\n",
+			expr.Operator, expr.Operator)
+	}
+
 	g.push(&Unary{op, src, dst})
 
 	return dst
 }
-func (g *TackyGenerator) generate_binary_expr_value(expr ast.BinaryExpr) Value {
-	op_map := util.MakeOpmap(map[lex.Toktype]BinaryOpType{
-		lex.ADD:    ADD,
-		lex.SUB:    SUB,
-		lex.MUL:    MUL,
-		lex.DIV:    DIV,
-		lex.MOD:    REM,
-		lex.BAND:   BAND,
-		lex.BOR:    BOR,
-		lex.BXOR:   BXOR,
-		lex.LSHIFT: LSHIFT,
-		lex.RSHIFT: RSHIFT,
-		lex.EQ:     EQ,
-		lex.NEQ:    NEQ,
-		lex.LT:     LT,
-		lex.GT:     GT,
-		lex.LEQ:    LEQ,
-		lex.GEQ:    GEQ,
-		lex.AND:    AND,
-		lex.OR:     OR,
-	})
 
-	switch op := op_map(expr.Operator); op {
+var binary_op_map = map[lex.Toktype]BinaryOpType{
+	lex.ADD:    ADD,
+	lex.SUB:    SUB,
+	lex.MUL:    MUL,
+	lex.DIV:    DIV,
+	lex.MOD:    REM,
+	lex.BAND:   BAND,
+	lex.BOR:    BOR,
+	lex.BXOR:   BXOR,
+	lex.LSHIFT: LSHIFT,
+	lex.RSHIFT: RSHIFT,
+	lex.EQ:     EQ,
+	lex.NEQ:    NEQ,
+	lex.LT:     LT,
+	lex.GT:     GT,
+	lex.LEQ:    LEQ,
+	lex.GEQ:    GEQ,
+	lex.AND:    AND,
+	lex.OR:     OR,
+}
+
+func (g *TackyGenerator) generate_binary_expr_value(expr ast.BinaryExpr) Value {
+	switch op := binary_op_map[expr.Operator]; op {
 	case ADD, SUB, MUL, DIV, REM, BAND, BOR,
 		BXOR, LSHIFT, RSHIFT, EQ, NEQ, LT, GT,
 		LEQ, GEQ:
